@@ -1,5 +1,6 @@
 package com.udistrital.reciclajeppc.ui.screens.menu
 
+import com.udistrital.reciclajeppc.core.constants.AppTexts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,14 +55,14 @@ fun MainMenuScreen(
             LogoBadge(size = 64.dp)
             Spacer(Modifier.height(Dimens.spaceMd))
             Text(
-                text = if (userName.isBlank()) "¡Hola!" else "¡Hola, $userName!",
+                text = if (userName.isBlank()) AppTexts.GREET else AppTexts.GREET_NAME.format(userName),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimary
             )
             Spacer(Modifier.height(Dimens.spaceXs))
             Text(
-                text = "¿Cómo quieres participar hoy?",
+                text = AppTexts.CHOOSE_ROLE,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
             )
@@ -75,7 +76,7 @@ fun MainMenuScreen(
 
             RoleCard(
                 title = UserRole.GENERATOR.label,
-                description = "Publica solicitudes de recolección para tus residuos reciclables.",
+                description = AppTexts.GEN_HELP,
                 icon = Icons.Filled.Storefront,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -86,7 +87,7 @@ fun MainMenuScreen(
 
             RoleCard(
                 title = UserRole.RECYCLER.label,
-                description = "Encuentra solicitudes cercanas y organiza tus recolecciones.",
+                description = AppTexts.REC_HELP,
                 icon = Icons.Filled.LocalShipping,
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -96,18 +97,19 @@ fun MainMenuScreen(
             )
 
             Text(
-                text = "Puedes cambiar de rol en cualquier momento desde tu perfil.",
+                text = AppTexts.SWITCH_HINT,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
 
+            com.udistrital.reciclajeppc.ui.components.LanguagePicker()
             TextButton(
                 onClick = onLogout,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Cerrar sesión", color = MaterialTheme.colorScheme.primary)
+                Text(AppTexts.LOGOUT, color = MaterialTheme.colorScheme.primary)
             }
         }
     }

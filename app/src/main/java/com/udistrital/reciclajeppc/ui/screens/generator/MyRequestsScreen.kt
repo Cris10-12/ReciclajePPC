@@ -61,7 +61,7 @@ fun MyRequestsScreen(
                     selected = state.filter == null,
                     onClick = { onFilterChange(null) }
                 )
-                listOf(RequestStatus.AVAILABLE, RequestStatus.ACCEPTED).forEach { status ->
+                listOf(RequestStatus.AVAILABLE, RequestStatus.ACCEPTED, RequestStatus.ON_THE_WAY).forEach { status ->
                     MaterialChip(
                         label = status.label,
                         selected = state.filter == status,

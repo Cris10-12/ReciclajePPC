@@ -1,5 +1,6 @@
 package com.udistrital.reciclajeppc.ui.components
 
+import com.udistrital.reciclajeppc.core.constants.AppTexts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -58,8 +59,8 @@ fun AppTextField(
                     Icon(
                         imageVector = if (passwordVisible) Icons.Filled.VisibilityOff
                         else Icons.Filled.Visibility,
-                        contentDescription = if (passwordVisible) "Ocultar contraseña"
-                        else "Mostrar contraseña"
+                        contentDescription = if (passwordVisible) AppTexts.HIDE_PASS
+                        else AppTexts.SHOW_PASS
                     )
                 }
             }

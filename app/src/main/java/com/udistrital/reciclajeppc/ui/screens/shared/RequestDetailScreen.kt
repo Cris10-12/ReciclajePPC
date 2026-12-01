@@ -58,13 +58,17 @@ fun RequestDetailScreen(
     state: RequestDetailUiState,
     onAccept: () -> Unit,
     onComplete: () -> Unit,
-    onCancel: () -> Unit,
+    onStart: () -> Unit,
+    onEdit: () -> Unit,
+    onCancel: (String) -> Unit,
     onUserClick: (String) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onOpenChat: () -> Unit,
     onBack: () -> Unit
 ) {
     var showCancelDialog by remember { mutableStateOf(false) }
+
+    var reason by remember { mutableStateOf("") }
 
     Column(modifier = Modifier.fillMaxSize()) {
         AppTopBar(title = AppTexts.DETAIL_TITLE, onBack = onBack)
@@ -77,7 +81,7 @@ fun RequestDetailScreen(
             ) { CircularProgressIndicator() }
 
             request == null -> EmptyState(
-                message = AppTexts.DETAIL_NOT_FOUND,
+                message = state.chatError ?: AppTexts.DETAIL_NOT_FOUND,
                 hint = AppTexts.DETAIL_NOT_FOUND_HINT
             )
 
@@ -156,12 +160,24 @@ fun RequestDetailScreen(
                         modifier = Modifier.cardPadding(),
                         verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
                     ) {
-                        InfoRow(Icons.Filled.LocationOn, "Dirección", request.address)
-                        InfoRow(Icons.Filled.LocationOn, "Barrio", request.neighborhood)
-                        InfoRow(Icons.Filled.Schedule, "Disponibilidad", request.availability)
+                        request.quantities.forEach { q ->
+                            val amount = when (q.mode) {
+                                com.udistrital.reciclajeppc.domain.model.QuantityMode.RANGE -> "${formatWeight(q.minimum)} – ${formatWeight(q.maximum)}"
+                                com.udistrital.reciclajeppc.domain.model.QuantityMode.APPROXIMATE -> "≈ ${formatWeight(q.minimum)}"
+                                else -> formatWeight(q.minimum)
+                            }
+                            Text("${q.type.label} · $amount")
+                        }
+                        request.coordinates?.let { Text("GPS · ${it.latitude}, ${it.longitude}") }
+                        if (request.cancellationReason.isNotBlank()) {
+                            InfoRow(Icons.Filled.Description, AppTexts.REASON, request.cancellationReason)
+                        }
+                        InfoRow(Icons.Filled.LocationOn, AppTexts.ADDRESS, request.address)
+                        InfoRow(Icons.Filled.LocationOn, AppTexts.PROFILE_NEIGHBORHOOD, request.neighborhood)
+                        InfoRow(Icons.Filled.Schedule, AppTexts.AVAILABILITY, if (request.flexible) AppTexts.FLEXIBLE else request.availability)
                         InfoRow(
                             Icons.Filled.Description,
-                            "Notas",
+                            AppTexts.NOTES,
                             request.notes.ifBlank { AppTexts.DETAIL_NO_NOTES }
                         )
                     }
@@ -174,13 +190,6 @@ fun RequestDetailScreen(
                         icon = Icons.Filled.Chat,
                         enabled = !state.isWorking
                     )
-                    state.chatError?.let { message ->
-                        Text(
-                            text = message,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
                 } else if (state.currentUserId == request.generatorId &&
                     request.status == RequestStatus.AVAILABLE
                 ) {
@@ -191,6 +200,11 @@ fun RequestDetailScreen(
                     )
                 }
 
+                state.chatError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                if (state.currentUserId == request.generatorId && request.status == RequestStatus.AVAILABLE) {
+                    SecondaryButton(AppTexts.EDIT_REQUEST, onEdit)
+                }
+                if (state.canStart) PrimaryButton(AppTexts.START_TRIP, onStart, enabled = !state.isWorking)
                 if (state.canAccept) {
                     PrimaryButton(
                         text = AppTexts.ACCEPT_REQUEST,
@@ -221,11 +235,12 @@ fun RequestDetailScreen(
         AlertDialog(
             onDismissRequest = { showCancelDialog = false },
             title = { Text(AppTexts.CANCEL_DIALOG_TITLE) },
-            text = { Text(AppTexts.CANCEL_DIALOG_MESSAGE) },
+            text = { androidx.compose.material3.OutlinedTextField(value = reason,
+                onValueChange = { reason = it.take(500) }, label = { Text(AppTexts.REASON) }) },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(enabled = reason.isNotBlank(), onClick = {
                     showCancelDialog = false
-                    onCancel()
+                    onCancel(reason.trim())
                 }) { Text(AppTexts.CANCEL_DIALOG_CONFIRM) }
             },
             dismissButton = {

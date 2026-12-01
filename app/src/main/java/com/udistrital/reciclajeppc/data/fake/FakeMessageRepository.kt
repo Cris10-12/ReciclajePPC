@@ -41,7 +41,7 @@ class FakeMessageRepository(
         val existing = conversations.value.firstOrNull { it.requestId == requestId }
         if (existing != null) return Result.success(existing.id)
 
-        val canStart = request.status == RequestStatus.ACCEPTED ||
+        val canStart = request.status.isAssigned ||
                 request.status == RequestStatus.COMPLETED
         if (recyclerId == null || !canStart) return Result.failure(MessageError.NotAllowed)
 

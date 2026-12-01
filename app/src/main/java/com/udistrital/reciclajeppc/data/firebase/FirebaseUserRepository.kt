@@ -10,15 +10,18 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.tasks.await
 
 class FirebaseUserRepository(
-    db: FirebaseFirestore = Firebase.firestore
+    private val context: android.content.Context,
+    private val db: FirebaseFirestore = Firebase.firestore
 ) : UserRepository {
 
     private val users = db.collection(Col.USERS)
 
-    override fun observeUsers(): Flow<List<User>> = users.observeList { it.toUser() }
+    private val publicProfiles = db.collection(Col.PUBLIC_USERS)
+
+    override fun observeUsers(): Flow<List<User>> = publicProfiles.observeList { it.toUser() }
 
     override fun observeUser(id: String): Flow<User?> =
-        users.document(id).observeDoc { it.toUser() }
+        publicProfiles.document(id).observeDoc { it.toUser() }
 
     override suspend fun updateProfile(
         userId: String,
@@ -29,12 +32,13 @@ class FirebaseUserRepository(
         avatarUri: String?
     ): Result<User> = firestoreCall {
         val ref = users.document(userId)
-        ref.update(
-            mapOf(
-                "name" to name, "phone" to phone, "neighborhood" to neighborhood,
-                "bio" to bio, "avatarUri" to avatarUri
-            )
-        ).await()
+        val existing = ref.get().await().toUser() ?: throw SocialError.NotFound
+        val photo = if (existing.avatarUri == avatarUri) avatarUri else avatarUri?.let { PhotoContent.share(context, it) }
+        val publicChanges = mapOf("name" to name, "neighborhood" to neighborhood, "bio" to bio, "avatarUri" to photo)
+        db.runBatch { batch ->
+            batch.update(ref, publicChanges + ("phone" to phone))
+            batch.set(publicProfiles.document(userId), publicChanges, com.google.firebase.firestore.SetOptions.merge())
+        }.await()
         ref.get().await().toUser() ?: throw SocialError.NotFound
     }
 }

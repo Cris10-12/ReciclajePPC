@@ -22,6 +22,7 @@ data class GalleryUiState(
     val ownerName: String = "",
     val photos: List<Photo> = emptyList(),
     val isOwner: Boolean = false,
+    val error: String? = null,
     val limitReached: Boolean = false
 )
 
@@ -32,16 +33,18 @@ class GalleryViewModel(
     userRepository: UserRepository
 ) : ViewModel() {
 
+    private val error = MutableStateFlow<String?>(null)
     private val limitReached = MutableStateFlow(false)
 
     val uiState: StateFlow<GalleryUiState> = combine(
         photoRepository.observePhotos(ownerId),
         sessionManager.currentUser,
         userRepository.observeUser(ownerId),
-        limitReached
-    ) { photos, me, owner, limit ->
+        limitReached, error
+    ) { photos, me, owner, limit, failure ->
         GalleryUiState(
             isLoading = false,
+            error = failure,
             ownerName = owner?.name.orEmpty(),
             photos = photos,
             isOwner = me?.id == ownerId,
@@ -57,19 +60,28 @@ class GalleryViewModel(
 
     fun addPhotos(uris: List<String>) {
         if (!isOwner() || uris.isEmpty()) return
+        error.value = null
         val room = (MAX_PHOTOS - uiState.value.photos.size).coerceAtLeast(0)
         limitReached.value = uris.size > room
         val toAdd = uris.take(room)
         if (toAdd.isEmpty()) return
         viewModelScope.launch {
-            toAdd.forEach { photoRepository.addPhoto(ownerId, it, "") }
+            for (uri in toAdd) {
+                if (photoRepository.addPhoto(ownerId, uri, "").isFailure) {
+                    error.value = com.udistrital.reciclajeppc.core.constants.AppTexts.WRITE_FAILED
+                    break
+                }
+            }
         }
     }
 
     fun deletePhoto(photoId: String) {
         if (!isOwner()) return
         limitReached.value = false
-        viewModelScope.launch { photoRepository.deletePhoto(photoId) }
+        viewModelScope.launch {
+            error.value = if (photoRepository.deletePhoto(photoId).isFailure)
+                com.udistrital.reciclajeppc.core.constants.AppTexts.WRITE_FAILED else null
+        }
     }
 
     companion object {

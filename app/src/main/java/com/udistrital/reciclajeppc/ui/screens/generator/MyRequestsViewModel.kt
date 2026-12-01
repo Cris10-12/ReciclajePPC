@@ -45,7 +45,7 @@ class MyRequestsViewModel(
             requests = requests.filter {
                 user != null &&
                         it.generatorId == user.id &&
-                        (it.status == RequestStatus.AVAILABLE || it.status == RequestStatus.ACCEPTED) &&
+                        (it.status.isOpen) &&
                         (selected == null || it.status == selected)
             },
             users = users.associateBy { it.id }

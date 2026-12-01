@@ -1,276 +1,317 @@
 package com.udistrital.reciclajeppc.core.constants
 
+import android.content.Context
+import com.udistrital.reciclajeppc.R
+
 object AppTexts {
-    const val APP_NAME = "Reciclaje"
-
-    // Acciones comunes
-    const val ACCEPT = "Aceptar"
-    const val CANCEL = "Cancelar"
-    const val SAVE = "Guardar"
-    const val BACK = "Volver"
-    const val SEE_DETAILS = "Ver detalles"
-    const val SEE_HISTORY = "Ver historial"
-    const val PUBLISH_REQUEST = "Publicar solicitud"
-    const val LOGIN = "Iniciar sesión"
-    const val CREATE_ACCOUNT = "Crear cuenta"
-    const val HAVE_ACCOUNT = "¿Ya tienes cuenta? Inicia sesión"
-
-    const val TAGLINE = "Conecta residuos reciclables con quienes los recolectan"
-
-    // Estados vacíos
-    const val EMPTY_REQUESTS = "Aún no hay solicitudes"
-    const val EMPTY_AGENDA = "No tienes recolecciones pendientes"
-    const val EMPTY_HISTORY = "Todavía no tienes recolecciones realizadas"
-    const val EMPTY_MESSAGES = "No tienes mensajes"
-
-    // ---- Mensajes ----
-    const val MESSAGES_TITLE = "Mensajes"
-    const val EMPTY_MESSAGES_HINT = "Cuando hables con un generador o reciclador, aparecerá aquí."
-    const val CHAT_TITLE = "Chat"
-    const val CHAT_HINT = "Escribe un mensaje"
-    const val CHAT_SEND = "Enviar"
-    const val CHAT_EMPTY = "Aún no hay mensajes"
-    const val CHAT_EMPTY_HINT = "Escribe el primero para empezar la conversación."
-    const val CHAT_VIEW_REQUEST = "Ver solicitud"
-    const val CHAT_READ_ONLY = "Esta solicitud fue cancelada. Puedes leer la conversación, pero ya no escribir."
-    const val MESSAGES_EMPTY = "Aún no tienes conversaciones"
-    const val MESSAGES_EMPTY_HINT = "Cuando alguien te escriba por una solicitud, aparecerá aquí"
-
-
-    // ---- Publicar solicitud ----
-    const val CREATE_TITLE = "Publicar solicitud"
-    const val FIELD_MATERIAL = "¿Qué materiales tienes? (puedes elegir varios)"
-    const val FIELD_WEIGHT = "Peso estimado (kg)"
-    const val FIELD_ADDRESS = "Dirección de recolección"
-    const val FIELD_NEIGHBORHOOD = "Barrio"
-    const val FIELD_AVAILABILITY = "Fecha y horario disponible"
-    const val FIELD_NOTES = "Notas para el reciclador (opcional)"
-    const val ERR_MATERIAL = "Selecciona al menos un material"
-    const val ERR_WEIGHT_EMPTY = "Ingresa el peso estimado"
-    const val ERR_WEIGHT_INVALID = "Ingresa un peso válido entre 0.1 y 1000 kg"
-    const val ERR_ADDRESS = "Ingresa la dirección"
-    const val ERR_NEIGHBORHOOD = "Ingresa el barrio"
-    const val ERR_AVAILABILITY = "Indica cuándo puedes entregarlo"
-    const val PUBLISHING = "Publicando…"
-
-    // ---- Inicio del Reciclador ----
-    const val EXPLORE_REQUESTS = "Explorar solicitudes"
-
-
-    // ---- Explorar ----
-    const val EXPLORE_ALL = "Todos"
-    const val EXPLORE_EMPTY = "No hay solicitudes con este filtro"
-    const val EXPLORE_EMPTY_HINT = "Prueba con otro material o quita el filtro."
-
-
-    // ---- Detalle de solicitud ----
-    const val DETAIL_TITLE = "Detalle de solicitud"
-    const val DETAIL_NOT_FOUND = "No encontramos esta solicitud"
-    const val DETAIL_NOT_FOUND_HINT = "Puede que haya sido eliminada."
-    const val DETAIL_NO_NOTES = "Sin notas"
-    const val ACCEPT_REQUEST = "Aceptar solicitud"
-    const val COMPLETE_REQUEST = "Marcar como completada"
-    const val CANCEL_REQUEST = "Cancelar solicitud"
-    const val CANCEL_DIALOG_TITLE = "¿Cancelar esta solicitud?"
-    const val CANCEL_DIALOG_MESSAGE = "Los recicladores ya no podrán verla ni aceptarla."
-    const val CANCEL_DIALOG_CONFIRM = "Sí, cancelar"
-    const val CANCEL_DIALOG_DISMISS = "No, volver"
-
-    // ---- Mis solicitudes y Agenda ----
-    const val MY_REQUESTS_TITLE = "Mis solicitudes"
-    const val FILTER_ALL = "Todas"
-    const val EMPTY_REQUESTS_HINT = "Publica una solicitud y aparecerá aquí."
-    const val EMPTY_REQUESTS_FILTER = "No hay solicitudes con este estado"
-    const val AGENDA_TITLE = "Agenda"
-    const val EMPTY_AGENDA_HINT = "Explora las solicitudes y acepta una para verla aquí."
-
-    // ---- Historial ----
-    const val HISTORY_TITLE = "Historial"
-    const val EMPTY_HISTORY_HINT = "Aquí verás las solicitudes completadas o canceladas."
-    const val EMPTY_HISTORY_FILTER = "No hay solicitudes con este estado"
-    const val EMPTY_HISTORY_FILTER_HINT = "Prueba con otro filtro."
-    const val EMPTY_REQUESTS_FILTER_HINT = "Prueba con otro filtro."
-
-    // ---- Perfil ----
-    const val PROFILE_TITLE = "Perfil"
-    const val PROFILE_EMAIL = "Correo"
-    const val PROFILE_PHONE = "Teléfono"
-    const val PROFILE_NEIGHBORHOOD = "Barrio"
-    const val PROFILE_ACTIVE_ROLE = "Rol activo"
-    const val CHANGE_ROLE = "Cambiar de rol"
-    const val LOGOUT = "Cerrar sesión"
-    const val LOGOUT_DIALOG_TITLE = "¿Cerrar sesión?"
-    const val LOGOUT_DIALOG_MESSAGE = "Tendrás que iniciar sesión de nuevo para usar la app."
-    const val LOGOUT_DIALOG_CONFIRM = "Sí, salir"
-    const val LOGOUT_DIALOG_DISMISS = "Quedarme"
-
-    // ---- Perfil mejorado y edición ----
-    const val EDIT_PROFILE = "Editar perfil"
-    const val EDIT_PROFILE_TITLE = "Editar perfil"
-    const val PROFILE_ABOUT = "Sobre mí"
-    const val PROFILE_BIO_EMPTY = "Aún no has escrito una biografía."
-    const val PROFILE_ROLES = "Roles"
-    const val NOT_SET = "Sin registrar"
-    const val STAT_CONNECTIONS = "Conexiones"
-    const val STAT_FAVORITES = "Favoritos"
-    const val STAT_RECOMMENDATIONS = "Recomendaciones"
-    const val STAT_PHOTOS = "Fotos"
-    const val FIELD_NAME = "Nombre completo"
-    const val FIELD_PHONE = "Teléfono"
-    const val FIELD_BIO = "Biografía"
-    const val ADD_PHOTO = "Agregar foto"
-    const val CHANGE_PHOTO = "Cambiar foto"
-    const val REMOVE_PHOTO = "Quitar foto"
-    const val SAVE_CHANGES = "Guardar cambios"
-    const val SAVING = "Guardando…"
-    const val ERR_NAME_EMPTY = "Ingresa tu nombre"
-    const val ERR_PHONE_INVALID = "Ingresa un teléfono válido (7 a 15 dígitos)"
-    const val ERR_SAVE_PROFILE = "No pudimos guardar los cambios. Intenta de nuevo"
-    const val EDIT_LOCKED_NOTE = "El correo y el documento no se pueden modificar."
-
-
-    // ---- Documento de identificación ----
-    const val FIELD_DOCUMENT_TYPE = "Tipo de documento"
-    const val FIELD_DOCUMENT_NUMBER = "Número de documento"
-    const val ERR_DOC_EMPTY = "Ingresa tu número de documento"
-    const val ERR_DOC_DIGITS = "Ingresa entre %1\$d y %2\$d dígitos"
-    const val ERR_DOC_ALPHANUM = "Ingresa entre %1\$d y %2\$d letras o números"
-    const val ERR_DOC_DUPLICATE = "Ya existe una cuenta con este documento"
-    const val ERR_REGISTER_GENERIC = "No pudimos crear la cuenta. Intenta de nuevo"
-    const val PROFILE_DOCUMENT = "Documento"
-
-
-    // ---- Galería ----
-    const val MY_GALLERY = "Mi galería de fotos"
-    const val GALLERY_TITLE_OWN = "Mis fotos"
-    const val GALLERY_TITLE_OTHER = "Fotos de %1\$s"
-    const val GALLERY_TITLE_FALLBACK = "Fotos"
-    const val ADD_PHOTOS = "Agregar fotos"
-    const val GALLERY_EMPTY_OWN = "Aún no tienes fotos"
-    const val GALLERY_EMPTY_OWN_HINT =
-        "Sube fotos de tu material o de tus recolecciones para que otros te conozcan."
-    const val GALLERY_EMPTY_OTHER = "Esta persona aún no tiene fotos"
-    const val GALLERY_EMPTY_OTHER_HINT = "Vuelve más tarde."
-    const val GALLERY_LIMIT = "Máximo %1\$d fotos"
-    const val GALLERY_LIMIT_REACHED = "Llegaste al máximo de fotos. Algunas no se agregaron."
-    const val DELETE_PHOTO = "Eliminar foto"
-    const val DELETE_PHOTO_TITLE = "¿Eliminar esta foto?"
-    const val DELETE_PHOTO_MESSAGE = "Se quitará de tu galería."
-    const val DELETE_PHOTO_CONFIRM = "Sí, eliminar"
-    const val DELETE_PHOTO_DISMISS = "No, conservar"
-    const val CLOSE = "Cerrar"
-
-
-    // ---- Perfil público ----
-    const val SEE_ALL = "Ver todas"
-    const val UNKNOWN_USER = "Usuario"
-    const val PUBLIC_NOT_FOUND = "No encontramos este perfil"
-    const val PUBLIC_NOT_FOUND_HINT = "Puede que la cuenta ya no exista."
-    const val PUBLIC_PHOTOS = "Fotos"
-    const val PUBLIC_NO_PHOTOS = "Aún no tiene fotos."
-    const val PUBLIC_RECOMMENDATIONS = "Recomendaciones"
-    const val PUBLIC_NO_RECOMMENDATIONS = "Aún no tiene recomendaciones."
-    const val CONNECT = "Conectar"
-    const val CONNECT_RECEIVED = "Te envió una solicitud de conexión"
-    const val CONNECTED = "Conectados"
-    const val ADD_FAVORITE = "Agregar a favoritos"
-    const val REMOVE_FAVORITE = "Quitar de favoritos"
-
-
-    // ---- Perfil: enlaces destacados ----
-    const val VIEW_PROFILE = "Ver perfil"
-    const val ROLE_GENERATOR = "Generador"
-    const val ROLE_RECYCLER = "Reciclador"
-
-    // ---- Conexiones ----
-    const val CONNECTIONS_TITLE = "Mis conexiones"
-    const val MY_CONNECTIONS = "Mis conexiones"
-    const val TAB_CONNECTED = "Conexiones"
-    const val TAB_RECEIVED = "Recibidas"
-    const val TAB_SENT = "Enviadas"
-    const val EMPTY_CONNECTED = "Aún no tienes conexiones"
-    const val EMPTY_CONNECTED_HINT = "Conecta con recicladores y generadores desde su perfil."
-    const val EMPTY_RECEIVED = "No tienes solicitudes pendientes"
-    const val EMPTY_RECEIVED_HINT = "Cuando alguien quiera conectar contigo, aparecerá aquí."
-    const val EMPTY_SENT = "No has enviado solicitudes"
-    const val EMPTY_SENT_HINT = "Las solicitudes que envíes aparecerán aquí hasta que respondan."
-    const val SENT_PREFIX = "Enviada"
-    const val CONNECT_SENT_INFO = "Solicitud enviada. Esperando respuesta."
-    const val CANCEL_CONNECT_REQUEST = "Cancelar solicitud de conexión"
-    const val REJECT = "Rechazar"
-    const val REMOVE_CONNECTION = "Eliminar conexión"
-    const val REMOVE_CONNECTION_TITLE = "¿Eliminar conexión?"
-    const val REMOVE_CONNECTION_MESSAGE =
-        "Dejarás de estar conectado con %1\$s. Podrás enviar una nueva solicitud más adelante."
-    const val REMOVE_CONNECTION_CONFIRM = "Sí, eliminar"
-
-
-    // ---- Conexiones de otra persona ----
-    const val USER_CONNECTIONS_TITLE = "Conexiones de %1\$s"
-    const val EMPTY_USER_CONNECTIONS = "Aún no tiene conexiones"
-    const val EMPTY_USER_CONNECTIONS_HINT = "Cuando se conecte con alguien, aparecerá aquí."
-
-    // ---- Favoritos ----
-    const val FAVORITES_TITLE = "Mis favoritos"
-    const val EMPTY_FAVORITES = "Aún no tienes favoritos"
-    const val EMPTY_FAVORITES_HINT =
-        "Marca con el corazón a las personas que quieras encontrar rápido."
-
-    // ---- Recomendaciones ----
-    const val RECOMMEND = "Recomendar"
-    const val RECOMMEND_EDIT = "Editar"
-    const val RECOMMEND_TITLE = "Nueva recomendación"
-    const val RECOMMEND_EDIT_TITLE = "Editar recomendación"
-    const val RECOMMEND_INTRO =
-        "Cuéntales a otros por qué recomiendas a esta persona. Se mostrará en su perfil."
-    const val RECOMMEND_FIELD = "Tu recomendación"
-    const val RECOMMEND_COUNTER = "%1\$d/%2\$d"
-    const val RECOMMEND_SEND = "Publicar recomendación"
-    const val RECOMMEND_REMOVE = "Retirar recomendación"
-    const val RECOMMEND_REMOVE_TITLE = "¿Retirar tu recomendación?"
-    const val RECOMMEND_REMOVE_MESSAGE = "Se quitará del perfil de %1\$s."
-    const val RECOMMEND_REMOVE_CONFIRM = "Sí, retirar"
-    const val RECOMMEND_SELF = "No puedes recomendarte a ti mismo"
-    const val RECOMMEND_SELF_HINT = "Las recomendaciones las escriben otras personas sobre ti."
-    const val RECOMMEND_NOT_CONNECTED = "Primero conecta con esta persona"
-    const val RECOMMEND_NOT_CONNECTED_HINT =
-        "Solo puedes recomendar a personas con las que ya estás conectado."
-    const val ERR_RECO_TOO_SHORT = "Escribe al menos %1\$d caracteres"
-    const val ERR_RECO_TOO_LONG = "Máximo %1\$d caracteres"
-
-    // ---- Errores sociales (traducción de SocialError) ----
-    const val ERR_SOCIAL_SELF = "No puedes hacer esto contigo mismo"
-    const val ERR_SOCIAL_ALREADY_EXISTS = "Esta acción ya fue realizada"
-    const val ERR_SOCIAL_NOT_CONNECTED = "Necesitas estar conectado con esta persona"
-    const val ERR_SOCIAL_INVALID_COMMENT = "El comentario debe tener entre %1\$d y %2\$d caracteres"
-    const val ERR_SOCIAL_NOT_FOUND = "Este registro ya no existe"
-    const val ERR_SOCIAL_GENERIC = "No pudimos completar la acción. Intenta de nuevo"
-
-    // ---- Personas ----
-    const val PEOPLE_TITLE = "Personas"
-    const val PEOPLE_SEARCH_HINT = "Buscar por nombre o barrio"
-    const val PEOPLE_FILTER_ALL = "Todos"
-    const val PEOPLE_FILTER_GENERATORS = "Generadores"
-    const val PEOPLE_FILTER_RECYCLERS = "Recicladores"
-    const val PEOPLE_SHORTCUT_REQUESTS = "Solicitudes"
-    const val PEOPLE_EMPTY = "No encontramos personas"
-    const val PEOPLE_EMPTY_HINT = "Prueba con otro nombre, barrio o filtro."
-    const val BADGE_OVERFLOW = "99+"
-
-
-    // ---- Abrir chat desde solicitud y perfil ----
-    const val OPEN_CHAT = "Abrir chat"
-    const val SEND_MESSAGE = "Enviar mensaje"
-    const val CHAT_HINT_WAIT = "El chat se habilita cuando un reciclador acepte tu solicitud."
-    const val CHAT_PROFILE_HINT =
-        "Para chatear con esta persona deben compartir una solicitud aceptada."
-    const val CHAT_ERR_NOT_ALLOWED = "Todavía no se puede abrir el chat de esta solicitud."
-    const val CHAT_ERR_NOT_PARTICIPANT = "Solo quienes participan en la solicitud pueden chatear."
-    const val CHAT_ERR_NOT_FOUND = "No encontramos la solicitud o el chat."
-    const val CHAT_ERR_GENERIC = "No pudimos abrir el chat. Intenta de nuevo."
-
-
-
-    const val CLOSE_TRAIL = "Volver al punto de partida"
-
+    lateinit var context: Context
+    val APP_NAME: String get() = context.getString(R.string.msg_app_name)
+    val ACCEPT: String get() = context.getString(R.string.msg_accept)
+    val CANCEL: String get() = context.getString(R.string.msg_cancel)
+    val SAVE: String get() = context.getString(R.string.msg_save)
+    val BACK: String get() = context.getString(R.string.msg_back)
+    val SEE_DETAILS: String get() = context.getString(R.string.msg_see_details)
+    val SEE_HISTORY: String get() = context.getString(R.string.msg_see_history)
+    val PUBLISH_REQUEST: String get() = context.getString(R.string.msg_publish_request)
+    val LOGIN: String get() = context.getString(R.string.msg_login)
+    val CREATE_ACCOUNT: String get() = context.getString(R.string.msg_create_account)
+    val HAVE_ACCOUNT: String get() = context.getString(R.string.msg_have_account)
+    val TAGLINE: String get() = context.getString(R.string.msg_tagline)
+    val EMPTY_REQUESTS: String get() = context.getString(R.string.msg_empty_requests)
+    val EMPTY_AGENDA: String get() = context.getString(R.string.msg_empty_agenda)
+    val EMPTY_HISTORY: String get() = context.getString(R.string.msg_empty_history)
+    val EMPTY_MESSAGES: String get() = context.getString(R.string.msg_empty_messages)
+    val MESSAGES_TITLE: String get() = context.getString(R.string.msg_messages_title)
+    val EMPTY_MESSAGES_HINT: String get() = context.getString(R.string.msg_empty_messages_hint)
+    val CHAT_TITLE: String get() = context.getString(R.string.msg_chat_title)
+    val CHAT_HINT: String get() = context.getString(R.string.msg_chat_hint)
+    val CHAT_SEND: String get() = context.getString(R.string.msg_chat_send)
+    val CHAT_EMPTY: String get() = context.getString(R.string.msg_chat_empty)
+    val CHAT_EMPTY_HINT: String get() = context.getString(R.string.msg_chat_empty_hint)
+    val CHAT_VIEW_REQUEST: String get() = context.getString(R.string.msg_chat_view_request)
+    val CHAT_READ_ONLY: String get() = context.getString(R.string.msg_chat_read_only)
+    val MESSAGES_EMPTY: String get() = context.getString(R.string.msg_messages_empty)
+    val MESSAGES_EMPTY_HINT: String get() = context.getString(R.string.msg_messages_empty_hint)
+    val CREATE_TITLE: String get() = context.getString(R.string.msg_create_title)
+    val FIELD_MATERIAL: String get() = context.getString(R.string.msg_field_material)
+    val FIELD_WEIGHT: String get() = context.getString(R.string.msg_field_weight)
+    val FIELD_ADDRESS: String get() = context.getString(R.string.msg_field_address)
+    val FIELD_NEIGHBORHOOD: String get() = context.getString(R.string.msg_field_neighborhood)
+    val FIELD_AVAILABILITY: String get() = context.getString(R.string.msg_field_availability)
+    val FIELD_NOTES: String get() = context.getString(R.string.msg_field_notes)
+    val ERR_MATERIAL: String get() = context.getString(R.string.msg_err_material)
+    val ERR_WEIGHT_EMPTY: String get() = context.getString(R.string.msg_err_weight_empty)
+    val ERR_WEIGHT_INVALID: String get() = context.getString(R.string.msg_err_weight_invalid)
+    val ERR_ADDRESS: String get() = context.getString(R.string.msg_err_address)
+    val ERR_NEIGHBORHOOD: String get() = context.getString(R.string.msg_err_neighborhood)
+    val ERR_AVAILABILITY: String get() = context.getString(R.string.msg_err_availability)
+    val PUBLISHING: String get() = context.getString(R.string.msg_publishing)
+    val EXPLORE_REQUESTS: String get() = context.getString(R.string.msg_explore_requests)
+    val EXPLORE_ALL: String get() = context.getString(R.string.msg_explore_all)
+    val EXPLORE_EMPTY: String get() = context.getString(R.string.msg_explore_empty)
+    val EXPLORE_EMPTY_HINT: String get() = context.getString(R.string.msg_explore_empty_hint)
+    val DETAIL_TITLE: String get() = context.getString(R.string.msg_detail_title)
+    val DETAIL_NOT_FOUND: String get() = context.getString(R.string.msg_detail_not_found)
+    val DETAIL_NOT_FOUND_HINT: String get() = context.getString(R.string.msg_detail_not_found_hint)
+    val DETAIL_NO_NOTES: String get() = context.getString(R.string.msg_detail_no_notes)
+    val ACCEPT_REQUEST: String get() = context.getString(R.string.msg_accept_request)
+    val COMPLETE_REQUEST: String get() = context.getString(R.string.msg_complete_request)
+    val CANCEL_REQUEST: String get() = context.getString(R.string.msg_cancel_request)
+    val CANCEL_DIALOG_TITLE: String get() = context.getString(R.string.msg_cancel_dialog_title)
+    val CANCEL_DIALOG_MESSAGE: String get() = context.getString(R.string.msg_cancel_dialog_message)
+    val CANCEL_DIALOG_CONFIRM: String get() = context.getString(R.string.msg_cancel_dialog_confirm)
+    val CANCEL_DIALOG_DISMISS: String get() = context.getString(R.string.msg_cancel_dialog_dismiss)
+    val MY_REQUESTS_TITLE: String get() = context.getString(R.string.msg_my_requests_title)
+    val FILTER_ALL: String get() = context.getString(R.string.msg_filter_all)
+    val EMPTY_REQUESTS_HINT: String get() = context.getString(R.string.msg_empty_requests_hint)
+    val EMPTY_REQUESTS_FILTER: String get() = context.getString(R.string.msg_empty_requests_filter)
+    val AGENDA_TITLE: String get() = context.getString(R.string.msg_agenda_title)
+    val EMPTY_AGENDA_HINT: String get() = context.getString(R.string.msg_empty_agenda_hint)
+    val HISTORY_TITLE: String get() = context.getString(R.string.msg_history_title)
+    val EMPTY_HISTORY_HINT: String get() = context.getString(R.string.msg_empty_history_hint)
+    val EMPTY_HISTORY_FILTER: String get() = context.getString(R.string.msg_empty_history_filter)
+    val EMPTY_HISTORY_FILTER_HINT: String get() = context.getString(R.string.msg_empty_history_filter_hint)
+    val EMPTY_REQUESTS_FILTER_HINT: String get() = context.getString(R.string.msg_empty_requests_filter_hint)
+    val PROFILE_TITLE: String get() = context.getString(R.string.msg_profile_title)
+    val PROFILE_EMAIL: String get() = context.getString(R.string.msg_profile_email)
+    val PROFILE_PHONE: String get() = context.getString(R.string.msg_profile_phone)
+    val PROFILE_NEIGHBORHOOD: String get() = context.getString(R.string.msg_profile_neighborhood)
+    val PROFILE_ACTIVE_ROLE: String get() = context.getString(R.string.msg_profile_active_role)
+    val CHANGE_ROLE: String get() = context.getString(R.string.msg_change_role)
+    val LOGOUT: String get() = context.getString(R.string.msg_logout)
+    val LOGOUT_DIALOG_TITLE: String get() = context.getString(R.string.msg_logout_dialog_title)
+    val LOGOUT_DIALOG_MESSAGE: String get() = context.getString(R.string.msg_logout_dialog_message)
+    val LOGOUT_DIALOG_CONFIRM: String get() = context.getString(R.string.msg_logout_dialog_confirm)
+    val LOGOUT_DIALOG_DISMISS: String get() = context.getString(R.string.msg_logout_dialog_dismiss)
+    val EDIT_PROFILE: String get() = context.getString(R.string.msg_edit_profile)
+    val EDIT_PROFILE_TITLE: String get() = context.getString(R.string.msg_edit_profile_title)
+    val PROFILE_ABOUT: String get() = context.getString(R.string.msg_profile_about)
+    val PROFILE_BIO_EMPTY: String get() = context.getString(R.string.msg_profile_bio_empty)
+    val PROFILE_ROLES: String get() = context.getString(R.string.msg_profile_roles)
+    val NOT_SET: String get() = context.getString(R.string.msg_not_set)
+    val STAT_CONNECTIONS: String get() = context.getString(R.string.msg_stat_connections)
+    val STAT_FAVORITES: String get() = context.getString(R.string.msg_stat_favorites)
+    val STAT_RECOMMENDATIONS: String get() = context.getString(R.string.msg_stat_recommendations)
+    val STAT_PHOTOS: String get() = context.getString(R.string.msg_stat_photos)
+    val FIELD_NAME: String get() = context.getString(R.string.msg_field_name)
+    val FIELD_PHONE: String get() = context.getString(R.string.msg_field_phone)
+    val FIELD_BIO: String get() = context.getString(R.string.msg_field_bio)
+    val ADD_PHOTO: String get() = context.getString(R.string.msg_add_photo)
+    val CHANGE_PHOTO: String get() = context.getString(R.string.msg_change_photo)
+    val REMOVE_PHOTO: String get() = context.getString(R.string.msg_remove_photo)
+    val SAVE_CHANGES: String get() = context.getString(R.string.msg_save_changes)
+    val SAVING: String get() = context.getString(R.string.msg_saving)
+    val ERR_NAME_EMPTY: String get() = context.getString(R.string.msg_err_name_empty)
+    val ERR_PHONE_INVALID: String get() = context.getString(R.string.msg_err_phone_invalid)
+    val ERR_SAVE_PROFILE: String get() = context.getString(R.string.msg_err_save_profile)
+    val EDIT_LOCKED_NOTE: String get() = context.getString(R.string.msg_edit_locked_note)
+    val FIELD_DOCUMENT_TYPE: String get() = context.getString(R.string.msg_field_document_type)
+    val FIELD_DOCUMENT_NUMBER: String get() = context.getString(R.string.msg_field_document_number)
+    val ERR_DOC_EMPTY: String get() = context.getString(R.string.msg_err_doc_empty)
+    val ERR_DOC_DIGITS: String get() = context.getString(R.string.msg_err_doc_digits)
+    val ERR_DOC_ALPHANUM: String get() = context.getString(R.string.msg_err_doc_alphanum)
+    val ERR_DOC_DUPLICATE: String get() = context.getString(R.string.msg_err_doc_duplicate)
+    val ERR_REGISTER_GENERIC: String get() = context.getString(R.string.msg_err_register_generic)
+    val PROFILE_DOCUMENT: String get() = context.getString(R.string.msg_profile_document)
+    val MY_GALLERY: String get() = context.getString(R.string.msg_my_gallery)
+    val GALLERY_TITLE_OWN: String get() = context.getString(R.string.msg_gallery_title_own)
+    val GALLERY_TITLE_OTHER: String get() = context.getString(R.string.msg_gallery_title_other)
+    val GALLERY_TITLE_FALLBACK: String get() = context.getString(R.string.msg_gallery_title_fallback)
+    val ADD_PHOTOS: String get() = context.getString(R.string.msg_add_photos)
+    val GALLERY_EMPTY_OWN: String get() = context.getString(R.string.msg_gallery_empty_own)
+    val GALLERY_EMPTY_OWN_HINT: String get() = context.getString(R.string.msg_gallery_empty_own_hint)
+    val GALLERY_EMPTY_OTHER: String get() = context.getString(R.string.msg_gallery_empty_other)
+    val GALLERY_EMPTY_OTHER_HINT: String get() = context.getString(R.string.msg_gallery_empty_other_hint)
+    val GALLERY_LIMIT: String get() = context.getString(R.string.msg_gallery_limit)
+    val GALLERY_LIMIT_REACHED: String get() = context.getString(R.string.msg_gallery_limit_reached)
+    val DELETE_PHOTO: String get() = context.getString(R.string.msg_delete_photo)
+    val DELETE_PHOTO_TITLE: String get() = context.getString(R.string.msg_delete_photo_title)
+    val DELETE_PHOTO_MESSAGE: String get() = context.getString(R.string.msg_delete_photo_message)
+    val DELETE_PHOTO_CONFIRM: String get() = context.getString(R.string.msg_delete_photo_confirm)
+    val DELETE_PHOTO_DISMISS: String get() = context.getString(R.string.msg_delete_photo_dismiss)
+    val CLOSE: String get() = context.getString(R.string.msg_close)
+    val SEE_ALL: String get() = context.getString(R.string.msg_see_all)
+    val UNKNOWN_USER: String get() = context.getString(R.string.msg_unknown_user)
+    val PUBLIC_NOT_FOUND: String get() = context.getString(R.string.msg_public_not_found)
+    val PUBLIC_NOT_FOUND_HINT: String get() = context.getString(R.string.msg_public_not_found_hint)
+    val PUBLIC_PHOTOS: String get() = context.getString(R.string.msg_public_photos)
+    val PUBLIC_NO_PHOTOS: String get() = context.getString(R.string.msg_public_no_photos)
+    val PUBLIC_RECOMMENDATIONS: String get() = context.getString(R.string.msg_public_recommendations)
+    val PUBLIC_NO_RECOMMENDATIONS: String get() = context.getString(R.string.msg_public_no_recommendations)
+    val CONNECT: String get() = context.getString(R.string.msg_connect)
+    val CONNECT_RECEIVED: String get() = context.getString(R.string.msg_connect_received)
+    val CONNECTED: String get() = context.getString(R.string.msg_connected)
+    val ADD_FAVORITE: String get() = context.getString(R.string.msg_add_favorite)
+    val REMOVE_FAVORITE: String get() = context.getString(R.string.msg_remove_favorite)
+    val VIEW_PROFILE: String get() = context.getString(R.string.msg_view_profile)
+    val ROLE_GENERATOR: String get() = context.getString(R.string.msg_role_generator)
+    val ROLE_RECYCLER: String get() = context.getString(R.string.msg_role_recycler)
+    val CONNECTIONS_TITLE: String get() = context.getString(R.string.msg_connections_title)
+    val MY_CONNECTIONS: String get() = context.getString(R.string.msg_my_connections)
+    val TAB_CONNECTED: String get() = context.getString(R.string.msg_tab_connected)
+    val TAB_RECEIVED: String get() = context.getString(R.string.msg_tab_received)
+    val TAB_SENT: String get() = context.getString(R.string.msg_tab_sent)
+    val EMPTY_CONNECTED: String get() = context.getString(R.string.msg_empty_connected)
+    val EMPTY_CONNECTED_HINT: String get() = context.getString(R.string.msg_empty_connected_hint)
+    val EMPTY_RECEIVED: String get() = context.getString(R.string.msg_empty_received)
+    val EMPTY_RECEIVED_HINT: String get() = context.getString(R.string.msg_empty_received_hint)
+    val EMPTY_SENT: String get() = context.getString(R.string.msg_empty_sent)
+    val EMPTY_SENT_HINT: String get() = context.getString(R.string.msg_empty_sent_hint)
+    val SENT_PREFIX: String get() = context.getString(R.string.msg_sent_prefix)
+    val CONNECT_SENT_INFO: String get() = context.getString(R.string.msg_connect_sent_info)
+    val CANCEL_CONNECT_REQUEST: String get() = context.getString(R.string.msg_cancel_connect_request)
+    val REJECT: String get() = context.getString(R.string.msg_reject)
+    val REMOVE_CONNECTION: String get() = context.getString(R.string.msg_remove_connection)
+    val REMOVE_CONNECTION_TITLE: String get() = context.getString(R.string.msg_remove_connection_title)
+    val REMOVE_CONNECTION_MESSAGE: String get() = context.getString(R.string.msg_remove_connection_message)
+    val REMOVE_CONNECTION_CONFIRM: String get() = context.getString(R.string.msg_remove_connection_confirm)
+    val USER_CONNECTIONS_TITLE: String get() = context.getString(R.string.msg_user_connections_title)
+    val EMPTY_USER_CONNECTIONS: String get() = context.getString(R.string.msg_empty_user_connections)
+    val EMPTY_USER_CONNECTIONS_HINT: String get() = context.getString(R.string.msg_empty_user_connections_hint)
+    val FAVORITES_TITLE: String get() = context.getString(R.string.msg_favorites_title)
+    val EMPTY_FAVORITES: String get() = context.getString(R.string.msg_empty_favorites)
+    val EMPTY_FAVORITES_HINT: String get() = context.getString(R.string.msg_empty_favorites_hint)
+    val RECOMMEND: String get() = context.getString(R.string.msg_recommend)
+    val RECOMMEND_EDIT: String get() = context.getString(R.string.msg_recommend_edit)
+    val RECOMMEND_TITLE: String get() = context.getString(R.string.msg_recommend_title)
+    val RECOMMEND_EDIT_TITLE: String get() = context.getString(R.string.msg_recommend_edit_title)
+    val RECOMMEND_INTRO: String get() = context.getString(R.string.msg_recommend_intro)
+    val RECOMMEND_FIELD: String get() = context.getString(R.string.msg_recommend_field)
+    val RECOMMEND_COUNTER: String get() = context.getString(R.string.msg_recommend_counter)
+    val RECOMMEND_SEND: String get() = context.getString(R.string.msg_recommend_send)
+    val RECOMMEND_REMOVE: String get() = context.getString(R.string.msg_recommend_remove)
+    val RECOMMEND_REMOVE_TITLE: String get() = context.getString(R.string.msg_recommend_remove_title)
+    val RECOMMEND_REMOVE_MESSAGE: String get() = context.getString(R.string.msg_recommend_remove_message)
+    val RECOMMEND_REMOVE_CONFIRM: String get() = context.getString(R.string.msg_recommend_remove_confirm)
+    val RECOMMEND_SELF: String get() = context.getString(R.string.msg_recommend_self)
+    val RECOMMEND_SELF_HINT: String get() = context.getString(R.string.msg_recommend_self_hint)
+    val RECOMMEND_NOT_CONNECTED: String get() = context.getString(R.string.msg_recommend_not_connected)
+    val RECOMMEND_NOT_CONNECTED_HINT: String get() = context.getString(R.string.msg_recommend_not_connected_hint)
+    val ERR_RECO_TOO_SHORT: String get() = context.getString(R.string.msg_err_reco_too_short)
+    val ERR_RECO_TOO_LONG: String get() = context.getString(R.string.msg_err_reco_too_long)
+    val ERR_SOCIAL_SELF: String get() = context.getString(R.string.msg_err_social_self)
+    val ERR_SOCIAL_ALREADY_EXISTS: String get() = context.getString(R.string.msg_err_social_already_exists)
+    val ERR_SOCIAL_NOT_CONNECTED: String get() = context.getString(R.string.msg_err_social_not_connected)
+    val ERR_SOCIAL_INVALID_COMMENT: String get() = context.getString(R.string.msg_err_social_invalid_comment)
+    val ERR_SOCIAL_NOT_FOUND: String get() = context.getString(R.string.msg_err_social_not_found)
+    val ERR_SOCIAL_GENERIC: String get() = context.getString(R.string.msg_err_social_generic)
+    val PEOPLE_TITLE: String get() = context.getString(R.string.msg_people_title)
+    val PEOPLE_SEARCH_HINT: String get() = context.getString(R.string.msg_people_search_hint)
+    val PEOPLE_FILTER_ALL: String get() = context.getString(R.string.msg_people_filter_all)
+    val PEOPLE_FILTER_GENERATORS: String get() = context.getString(R.string.msg_people_filter_generators)
+    val PEOPLE_FILTER_RECYCLERS: String get() = context.getString(R.string.msg_people_filter_recyclers)
+    val PEOPLE_SHORTCUT_REQUESTS: String get() = context.getString(R.string.msg_people_shortcut_requests)
+    val PEOPLE_EMPTY: String get() = context.getString(R.string.msg_people_empty)
+    val PEOPLE_EMPTY_HINT: String get() = context.getString(R.string.msg_people_empty_hint)
+    val BADGE_OVERFLOW: String get() = context.getString(R.string.msg_badge_overflow)
+    val OPEN_CHAT: String get() = context.getString(R.string.msg_open_chat)
+    val SEND_MESSAGE: String get() = context.getString(R.string.msg_send_message)
+    val CHAT_HINT_WAIT: String get() = context.getString(R.string.msg_chat_hint_wait)
+    val CHAT_PROFILE_HINT: String get() = context.getString(R.string.msg_chat_profile_hint)
+    val CHAT_ERR_NOT_ALLOWED: String get() = context.getString(R.string.msg_chat_err_not_allowed)
+    val CHAT_ERR_NOT_PARTICIPANT: String get() = context.getString(R.string.msg_chat_err_not_participant)
+    val CHAT_ERR_NOT_FOUND: String get() = context.getString(R.string.msg_chat_err_not_found)
+    val CHAT_ERR_GENERIC: String get() = context.getString(R.string.msg_chat_err_generic)
+    val CLOSE_TRAIL: String get() = context.getString(R.string.msg_close_trail)
+    val REQUEST_CHANGED: String get() = context.getString(R.string.msg_request_changed)
+    val EDIT_REQUEST: String get() = context.getString(R.string.msg_edit_request)
+    val START_TRIP: String get() = context.getString(R.string.msg_start_trip)
+    val REASON: String get() = context.getString(R.string.msg_reason)
+    val FLEXIBLE: String get() = context.getString(R.string.msg_flexible)
+    val GPS_FAILED: String get() = context.getString(R.string.msg_gps_failed)
+    val GPS_DENIED: String get() = context.getString(R.string.msg_gps_denied)
+    val LOCATING: String get() = context.getString(R.string.msg_locating)
+    val USE_GPS: String get() = context.getString(R.string.msg_use_gps)
+    val COORDINATES_REQUIRED: String get() = context.getString(R.string.msg_coordinates_required)
+    val BAD_SCHEDULE: String get() = context.getString(R.string.msg_bad_schedule)
+    val WRITE_FAILED: String get() = context.getString(R.string.msg_write_failed)
+    val EXACT: String get() = context.getString(R.string.msg_exact)
+    val RANGE: String get() = context.getString(R.string.msg_range)
+    val APPROXIMATE: String get() = context.getString(R.string.msg_approximate)
+    val MIN_KG: String get() = context.getString(R.string.msg_min_kg)
+    val MAX_KG: String get() = context.getString(R.string.msg_max_kg)
+    val LATITUDE: String get() = context.getString(R.string.msg_latitude)
+    val LONGITUDE: String get() = context.getString(R.string.msg_longitude)
+    val CHOOSE_DATE: String get() = context.getString(R.string.msg_choose_date)
+    val FROM: String get() = context.getString(R.string.msg_from)
+    val UNTIL: String get() = context.getString(R.string.msg_until)
+    val RESET_PASSWORD: String get() = context.getString(R.string.msg_reset_password)
+    val RESET_SENT: String get() = context.getString(R.string.msg_reset_sent)
+    val RESET_FAILED: String get() = context.getString(R.string.msg_reset_failed)
+    val LOGIN_FAILED: String get() = context.getString(R.string.msg_login_failed)
+    val ANY_DISTANCE: String get() = context.getString(R.string.msg_any_distance)
+    val READ_FAILED: String get() = context.getString(R.string.msg_read_failed)
+    val SEND_FAILED: String get() = context.getString(R.string.msg_send_failed)
+    val HIDE_PASS: String get() = context.getString(R.string.msg_hide_pass)
+    val SHOW_PASS: String get() = context.getString(R.string.msg_show_pass)
+    val HOME: String get() = context.getString(R.string.msg_home)
+    val EXPLORE: String get() = context.getString(R.string.msg_explore)
+    val GREET: String get() = context.getString(R.string.msg_greet)
+    val GREET_NAME: String get() = context.getString(R.string.msg_greet_name)
+    val GEN_STATS: String get() = context.getString(R.string.msg_gen_stats)
+    val ACTIVE: String get() = context.getString(R.string.msg_active)
+    val DONE: String get() = context.getString(R.string.msg_done)
+    val RECYCLED: String get() = context.getString(R.string.msg_recycled)
+    val ACTIVE_LIST: String get() = context.getString(R.string.msg_active_list)
+    val NO_ACTIVE: String get() = context.getString(R.string.msg_no_active)
+    val FIRST_REQUEST: String get() = context.getString(R.string.msg_first_request)
+    val INVALID_EMAIL: String get() = context.getString(R.string.msg_invalid_email)
+    val PASS_MIN: String get() = context.getString(R.string.msg_pass_min)
+    val PASS_MATCH: String get() = context.getString(R.string.msg_pass_match)
+    val BOTH_ROLES: String get() = context.getString(R.string.msg_both_roles)
+    val EMAIL_ADDRESS: String get() = context.getString(R.string.msg_email_address)
+    val OPT_PHONE: String get() = context.getString(R.string.msg_opt_phone)
+    val OPT_AREA: String get() = context.getString(R.string.msg_opt_area)
+    val PASSWORD: String get() = context.getString(R.string.msg_password)
+    val CONFIRM_PASS: String get() = context.getString(R.string.msg_confirm_pass)
+    val WELCOME: String get() = context.getString(R.string.msg_welcome)
+    val PERSON_ONE: String get() = context.getString(R.string.msg_person_one)
+    val PERSON_MANY: String get() = context.getString(R.string.msg_person_many)
+    val CHOOSE_ROLE: String get() = context.getString(R.string.msg_choose_role)
+    val GEN_HELP: String get() = context.getString(R.string.msg_gen_help)
+    val REC_HELP: String get() = context.getString(R.string.msg_rec_help)
+    val SWITCH_HINT: String get() = context.getString(R.string.msg_switch_hint)
+    val ADDRESS: String get() = context.getString(R.string.msg_address)
+    val AVAILABILITY: String get() = context.getString(R.string.msg_availability)
+    val NOTES: String get() = context.getString(R.string.msg_notes)
+    val NEW_ONE: String get() = context.getString(R.string.msg_new_one)
+    val NEW_MANY: String get() = context.getString(R.string.msg_new_many)
+    val FAV_ONE: String get() = context.getString(R.string.msg_fav_one)
+    val FAV_MANY: String get() = context.getString(R.string.msg_fav_many)
+    val CON_ONE: String get() = context.getString(R.string.msg_con_one)
+    val CON_MANY: String get() = context.getString(R.string.msg_con_many)
+    val PHOTO_ONE: String get() = context.getString(R.string.msg_photo_one)
+    val PHOTO_MANY: String get() = context.getString(R.string.msg_photo_many)
+    val PICK_ONE: String get() = context.getString(R.string.msg_pick_one)
+    val PICK_MANY: String get() = context.getString(R.string.msg_pick_many)
+    val AVAILABLE_ONE: String get() = context.getString(R.string.msg_available_one)
+    val AVAILABLE_MANY: String get() = context.getString(R.string.msg_available_many)
+    val REC_STATS: String get() = context.getString(R.string.msg_rec_stats)
+    val TO_PICK: String get() = context.getString(R.string.msg_to_pick)
+    val COLLECTED: String get() = context.getString(R.string.msg_collected)
+    val MY_AGENDA: String get() = context.getString(R.string.msg_my_agenda)
+    val SEE_AGENDA: String get() = context.getString(R.string.msg_see_agenda)
+    val ACCEPT_HINT: String get() = context.getString(R.string.msg_accept_hint)
+    val AVAILABLE_LIST: String get() = context.getString(R.string.msg_available_list)
+    val NO_AVAILABLE: String get() = context.getString(R.string.msg_no_available)
+    val LATER: String get() = context.getString(R.string.msg_later)
+    val STATUS_AVAILABLE: String get() = context.getString(R.string.msg_status_available)
+    val STATUS_ACCEPTED: String get() = context.getString(R.string.msg_status_accepted)
+    val STATUS_WAY: String get() = context.getString(R.string.msg_status_way)
+    val STATUS_DONE: String get() = context.getString(R.string.msg_status_done)
+    val STATUS_CANCELLED: String get() = context.getString(R.string.msg_status_cancelled)
+    val MAT_PLASTIC: String get() = context.getString(R.string.msg_mat_plastic)
+    val MAT_GLASS: String get() = context.getString(R.string.msg_mat_glass)
+    val MAT_PAPER: String get() = context.getString(R.string.msg_mat_paper)
+    val MAT_BOARD: String get() = context.getString(R.string.msg_mat_board)
+    val MAT_METAL: String get() = context.getString(R.string.msg_mat_metal)
+    val MAT_ELECTRO: String get() = context.getString(R.string.msg_mat_electro)
+    val MAT_MIX: String get() = context.getString(R.string.msg_mat_mix)
+    val OTHER: String get() = context.getString(R.string.msg_other)
+    val DOC_CC: String get() = context.getString(R.string.msg_doc_cc)
+    val DOC_CE: String get() = context.getString(R.string.msg_doc_ce)
+    val DOC_PASS: String get() = context.getString(R.string.msg_doc_pass)
+    val COMPLETED_ONE: String get() = context.getString(R.string.msg_completed_one)
+    val COMPLETED_MANY: String get() = context.getString(R.string.msg_completed_many)
+    val JOIN_AND: String get() = context.getString(R.string.msg_join_and)
 }

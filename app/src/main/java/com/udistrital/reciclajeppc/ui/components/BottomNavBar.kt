@@ -28,19 +28,19 @@ data class BottomNavItem(
     val icon: ImageVector
 )
 
-private val generatorItems = listOf(
-    BottomNavItem(Routes.GENERATOR_HOME, "Inicio", Icons.Filled.Home),
-    BottomNavItem(Routes.MY_REQUESTS, "Solicitudes", Icons.Filled.Inventory2),
+private val generatorItems get() = listOf(
+    BottomNavItem(Routes.GENERATOR_HOME, AppTexts.HOME, Icons.Filled.Home),
+    BottomNavItem(Routes.MY_REQUESTS, AppTexts.PEOPLE_SHORTCUT_REQUESTS, Icons.Filled.Inventory2),
     BottomNavItem(Routes.PEOPLE, AppTexts.PEOPLE_TITLE, Icons.Filled.Group),
-    BottomNavItem(Routes.PROFILE, "Perfil", Icons.Filled.Person)
+    BottomNavItem(Routes.PROFILE, AppTexts.PROFILE_TITLE, Icons.Filled.Person)
 )
 
-private val recyclerItems = listOf(
-    BottomNavItem(Routes.RECYCLER_HOME, "Inicio", Icons.Filled.Home),
-    BottomNavItem(Routes.EXPLORE, "Explorar", Icons.Filled.Search),
-    BottomNavItem(Routes.AGENDA, "Agenda", Icons.Filled.CalendarMonth),
+private val recyclerItems get() = listOf(
+    BottomNavItem(Routes.RECYCLER_HOME, AppTexts.HOME, Icons.Filled.Home),
+    BottomNavItem(Routes.EXPLORE, AppTexts.EXPLORE, Icons.Filled.Search),
+    BottomNavItem(Routes.AGENDA, AppTexts.AGENDA_TITLE, Icons.Filled.CalendarMonth),
     BottomNavItem(Routes.PEOPLE, AppTexts.PEOPLE_TITLE, Icons.Filled.Group),
-    BottomNavItem(Routes.PROFILE, "Perfil", Icons.Filled.Person)
+    BottomNavItem(Routes.PROFILE, AppTexts.PROFILE_TITLE, Icons.Filled.Person)
 )
 
 fun bottomNavItemsFor(role: UserRole): List<BottomNavItem> =

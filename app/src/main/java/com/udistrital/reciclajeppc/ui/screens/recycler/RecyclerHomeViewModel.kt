@@ -44,7 +44,7 @@ class RecyclerHomeViewModel(
             availableRequests = requests.filter {
                 it.status == RequestStatus.AVAILABLE && it.generatorId != user?.id
             },
-            acceptedRequests = mine.filter { it.status == RequestStatus.ACCEPTED },
+            acceptedRequests = mine.filter { it.status.isAssigned },
             completedCount = completed.size,
             collectedKg = completed.sumOf { it.weightKg },
             users = users.associateBy { it.id }

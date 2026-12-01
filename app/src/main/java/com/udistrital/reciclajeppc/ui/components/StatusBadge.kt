@@ -20,7 +20,7 @@ import com.udistrital.reciclajeppc.ui.theme.WarningAmber
 fun StatusBadge(status: RequestStatus, modifier: Modifier = Modifier) {
     val (background, content) = when (status) {
         RequestStatus.AVAILABLE -> GreenLight to GreenDark
-        RequestStatus.ACCEPTED -> WarningAmber.copy(alpha = 0.15f) to WarningAmber
+        RequestStatus.ON_THE_WAY, RequestStatus.ACCEPTED -> WarningAmber.copy(alpha = 0.15f) to WarningAmber
         RequestStatus.COMPLETED -> GreenDark to Color.White
         RequestStatus.CANCELLED -> ErrorRed.copy(alpha = 0.12f) to ErrorRed
     }

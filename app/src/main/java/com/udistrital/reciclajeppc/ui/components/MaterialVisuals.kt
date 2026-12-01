@@ -16,6 +16,7 @@ fun MaterialType.icon(): ImageVector = when (this) {
     MaterialType.PAPER -> Icons.Filled.Description
     MaterialType.CARDBOARD -> Icons.Filled.Inventory2
     MaterialType.METAL -> Icons.Filled.Build
+    MaterialType.MIXED, MaterialType.OTHER -> Icons.Filled.Inventory2
     MaterialType.ELECTRONIC -> Icons.Filled.Devices
 
 }

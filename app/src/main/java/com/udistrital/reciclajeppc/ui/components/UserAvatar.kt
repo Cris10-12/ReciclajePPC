@@ -15,12 +15,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import coil.compose.AsyncImage
+import com.udistrital.reciclajeppc.ui.components.SharedPhoto
 import com.udistrital.reciclajeppc.core.util.getInitials
 
 /**
- * Avatar circular: muestra la foto si hay una y, si no, las iniciales.
- * Las iniciales quedan debajo de la foto, así que también se ven si la imagen no carga.
+ *Avatar circular: muestra la foto si hay una y, si no, las iniciales, por ej. como WhatsApp
+ *Las iniciales quedan debajo de la foto asi que tambien se ven si la imagen no carga
  */
 @Composable
 fun UserAvatar(
@@ -44,7 +44,7 @@ fun UserAvatar(
             color = MaterialTheme.colorScheme.onPrimary
         )
         if (avatarUri != null) {
-            AsyncImage(
+            SharedPhoto(
                 model = avatarUri,
                 contentDescription = name,
                 contentScale = ContentScale.Crop,

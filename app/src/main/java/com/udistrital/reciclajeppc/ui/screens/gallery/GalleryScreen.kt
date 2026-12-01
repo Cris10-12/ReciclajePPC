@@ -42,7 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import coil.compose.AsyncImage
+import com.udistrital.reciclajeppc.ui.components.SharedPhoto
 import com.udistrital.reciclajeppc.core.constants.AppTexts
 import com.udistrital.reciclajeppc.core.constants.Dimens
 import com.udistrital.reciclajeppc.core.util.pluralize
@@ -93,11 +93,12 @@ fun GalleryScreen(
                     enabled = state.photos.size < GalleryViewModel.MAX_PHOTOS
                 )
                 Text(
-                    text = pluralize(state.photos.size, "foto", "fotos") + " · " +
+                    text = pluralize(state.photos.size, AppTexts.PHOTO_ONE, AppTexts.PHOTO_MANY) + " · " +
                             AppTexts.GALLERY_LIMIT.format(GalleryViewModel.MAX_PHOTOS),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (state.limitReached) {
                     Text(
                         text = AppTexts.GALLERY_LIMIT_REACHED,
@@ -129,7 +130,7 @@ fun GalleryScreen(
                 verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)
             ) {
                 items(state.photos, key = { it.id }) { photo ->
-                    AsyncImage(
+                    SharedPhoto(
                         model = photo.uri,
                         contentDescription = photo.caption.ifBlank { null },
                         contentScale = ContentScale.Crop,
@@ -197,7 +198,7 @@ private fun PhotoViewer(
             HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
                 val photo = photos.getOrNull(page)
                 if (photo != null) {
-                    AsyncImage(
+                    SharedPhoto(
                         model = photo.uri,
                         contentDescription = photo.caption.ifBlank { null },
                         contentScale = ContentScale.Fit,

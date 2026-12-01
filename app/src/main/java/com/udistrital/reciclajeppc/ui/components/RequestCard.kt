@@ -1,5 +1,6 @@
 package com.udistrital.reciclajeppc.ui.components
 
+import com.udistrital.reciclajeppc.core.constants.AppTexts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -114,7 +115,7 @@ fun RequestCard(
                 }
                 Spacer(Modifier.height(Dimens.spaceSm))
                 InfoLine(Icons.Filled.LocationOn, request.neighborhood)
-                InfoLine(Icons.Filled.Schedule, request.availability)
+                InfoLine(Icons.Filled.Schedule, if (request.flexible) AppTexts.FLEXIBLE else request.availability)
             }
         }
     }

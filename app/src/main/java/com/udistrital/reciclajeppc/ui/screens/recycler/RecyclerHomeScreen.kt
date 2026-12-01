@@ -53,13 +53,13 @@ fun RecyclerHomeScreen(
         Box {
             BrandHeader(verticalPadding = 28.dp) {
                 Text(
-                    text = if (state.userName.isBlank()) "¡Hola!" else "¡Hola, ${state.userName}!",
+                    text = if (state.userName.isBlank()) AppTexts.GREET else AppTexts.GREET_NAME.format(state.userName),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimary
                 )
                 Text(
-                    text = "Modo Reciclador · esto es lo que has recolectado",
+                    text = AppTexts.REC_STATS,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
                 )
@@ -83,19 +83,19 @@ fun RecyclerHomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
                 StatCard(
                     value = state.acceptedRequests.size.toString(),
-                    label = "Por recoger",
+                    label = AppTexts.TO_PICK,
                     icon = Icons.Filled.Schedule,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     value = state.completedCount.toString(),
-                    label = "Completadas",
+                    label = AppTexts.DONE,
                     icon = Icons.Filled.CheckCircle,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     value = formatWeight(state.collectedKg),
-                    label = "Recolectado",
+                    label = AppTexts.COLLECTED,
                     icon = Icons.Filled.Recycling,
                     modifier = Modifier.weight(1f)
                 )
@@ -108,14 +108,14 @@ fun RecyclerHomeScreen(
             )
 
             SectionHeader(
-                title = "Mi agenda",
-                actionText = "Ver agenda",
+                title = AppTexts.MY_AGENDA,
+                actionText = AppTexts.SEE_AGENDA,
                 onAction = onSeeAgenda
             )
             if (state.acceptedRequests.isEmpty()) {
                 EmptyState(
-                    message = "No tienes recolecciones pendientes",
-                    hint = "Acepta una solicitud y aparecerá aquí."
+                    message = AppTexts.EMPTY_AGENDA,
+                    hint = AppTexts.ACCEPT_HINT
                 )
             } else {
                 state.acceptedRequests.take(3).forEach { request ->
@@ -129,14 +129,14 @@ fun RecyclerHomeScreen(
             }
 
             SectionHeader(
-                title = "Solicitudes disponibles",
-                actionText = "Ver todas",
+                title = AppTexts.AVAILABLE_LIST,
+                actionText = AppTexts.SEE_ALL,
                 onAction = onExplore
             )
             if (state.availableRequests.isEmpty()) {
                 EmptyState(
-                    message = "No hay solicitudes disponibles",
-                    hint = "Vuelve más tarde, los generadores publican todo el tiempo."
+                    message = AppTexts.NO_AVAILABLE,
+                    hint = AppTexts.LATER
                 )
             } else {
                 state.availableRequests.take(3).forEach { request ->

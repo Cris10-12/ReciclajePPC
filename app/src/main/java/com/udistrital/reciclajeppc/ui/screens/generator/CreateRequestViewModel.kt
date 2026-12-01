@@ -1,129 +1,106 @@
 package com.udistrital.reciclajeppc.ui.screens.generator
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.*
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.udistrital.reciclajeppc.AppContainer
 import com.udistrital.reciclajeppc.core.constants.AppTexts
 import com.udistrital.reciclajeppc.core.session.SessionManager
-import com.udistrital.reciclajeppc.domain.model.MaterialType
-import com.udistrital.reciclajeppc.domain.model.RecycleRequest
-import com.udistrital.reciclajeppc.domain.model.RequestStatus
+import com.udistrital.reciclajeppc.domain.model.*
 import com.udistrital.reciclajeppc.domain.repository.RequestRepository
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+data class QuantityInput(val mode: QuantityMode = QuantityMode.EXACT, val min: String = "", val max: String = "") {
+    fun parse(type: MaterialType): MaterialQuantity? {
+        val lower = min.trim().replace(',', '.').toDoubleOrNull() ?: return null
+        val upper = if (mode == QuantityMode.RANGE)
+            max.trim().replace(',', '.').toDoubleOrNull() ?: return null else lower
+        return runCatching { MaterialQuantity(type, mode, lower, upper) }.getOrNull()
+    }
+}
+
 data class CreateRequestUiState(
-    val materials: Set<MaterialType> = emptySet(),
-    val weight: String = "",
-    val address: String = "",
-    val neighborhood: String = "",
-    val availability: String = "",
-    val notes: String = "",
-    val materialError: String? = null,
-    val weightError: String? = null,
-    val addressError: String? = null,
-    val neighborhoodError: String? = null,
-    val availabilityError: String? = null,
-    val isSubmitting: Boolean = false,
-    val isPublished: Boolean = false
+    val quantities: Map<MaterialType, QuantityInput> = emptyMap(),
+    val address: String = "", val neighborhood: String = "", val notes: String = "",
+    val latitude: String = "", val longitude: String = "",
+    val flexible: Boolean = true, val date: String = "", val from: String = "", val until: String = "",
+    val isSubmitting: Boolean = false, val isPublished: Boolean = false,
+    val loading: Boolean = false, val error: String? = null
 )
 
 class CreateRequestViewModel(
-    private val requestRepository: RequestRepository,
-    private val sessionManager: SessionManager
+    private val repository: RequestRepository,
+    private val session: SessionManager,
+    private val editId: String?
 ) : ViewModel() {
+    private val state = MutableStateFlow(CreateRequestUiState(loading = editId != null))
+    val uiState = state.asStateFlow()
+    private val id = editId ?: UUID.randomUUID().toString()
+    private var loaded: RecycleRequest? = null
 
-    private val _uiState = MutableStateFlow(CreateRequestUiState())
-    val uiState: StateFlow<CreateRequestUiState> = _uiState.asStateFlow()
-
-    fun onMaterialToggle(value: MaterialType) = _uiState.update {
-        val updated = if (value in it.materials) it.materials - value else it.materials + value
-        it.copy(materials = updated, materialError = null)
-    }
-    fun onWeightChange(value: String) =
-        _uiState.update { it.copy(weight = value, weightError = null) }
-
-    fun onAddressChange(value: String) =
-        _uiState.update { it.copy(address = value, addressError = null) }
-
-    fun onNeighborhoodChange(value: String) =
-        _uiState.update { it.copy(neighborhood = value, neighborhoodError = null) }
-
-    fun onAvailabilityChange(value: String) =
-        _uiState.update { it.copy(availability = value, availabilityError = null) }
-
-    fun onNotesChange(value: String) =
-        _uiState.update { it.copy(notes = value) }
-
-    fun submit() {
-        val s = _uiState.value
-        if (s.isSubmitting || s.isPublished) return
-
-        val weightKg = s.weight.trim().replace(',', '.').toDoubleOrNull()
-        val weightError = when {
-            s.weight.isBlank() -> AppTexts.ERR_WEIGHT_EMPTY
-            weightKg == null || weightKg < 0.1 || weightKg > 1000.0 -> AppTexts.ERR_WEIGHT_INVALID
-            else -> null
-        }
-        val materialError = if (s.materials.isEmpty()) AppTexts.ERR_MATERIAL else null
-        val addressError = if (s.address.isBlank()) AppTexts.ERR_ADDRESS else null
-        val neighborhoodError = if (s.neighborhood.isBlank()) AppTexts.ERR_NEIGHBORHOOD else null
-        val availabilityError = if (s.availability.isBlank()) AppTexts.ERR_AVAILABILITY else null
-
-        val hasErrors = listOf(
-            materialError, weightError, addressError, neighborhoodError, availabilityError
-        ).any { it != null }
-
-        if (hasErrors) {
-            _uiState.update {
-                it.copy(
-                    materialError = materialError,
-                    weightError = weightError,
-                    addressError = addressError,
-                    neighborhoodError = neighborhoodError,
-                    availabilityError = availabilityError
+    init {
+        if (editId != null) viewModelScope.launch {
+            val r = repository.observeRequest(editId).first()
+            if (r == null || r.generatorId != session.currentUser.value?.id || r.status != RequestStatus.AVAILABLE) {
+                state.value = CreateRequestUiState(error = AppTexts.REQUEST_CHANGED)
+            } else {
+                loaded = r
+                val entries = r.quantities.associate { it.type to QuantityInput(it.mode, it.minimum.toString(), it.maximum.toString()) }
+                val legacy = r.materials.associateWith {
+                    QuantityInput(QuantityMode.APPROXIMATE, if (r.materials.size == 1) r.weightKg.toString() else "")
+                }
+                state.value = CreateRequestUiState(
+                    quantities = entries.ifEmpty { legacy }, address = r.address, neighborhood = r.neighborhood,
+                    latitude = r.coordinates?.latitude?.toString().orEmpty(), longitude = r.coordinates?.longitude?.toString().orEmpty(),
+                    notes = r.notes, flexible = r.flexible, date = r.pickupDate, from = r.fromTime, until = r.untilTime
                 )
             }
-            return
         }
+    }
 
-        val user = sessionManager.currentUser.value ?: return
-// Conserva el orden del enum para que el material principal sea predecible.
-        val selected = MaterialType.entries.filter { it in s.materials }
-        val material = selected.firstOrNull() ?: return
-        val weight = weightKg ?: return
+    fun update(value: CreateRequestUiState) { state.value = value.copy(error = null) }
 
-        _uiState.update { it.copy(isSubmitting = true) }
+    fun submit() {
+        val s = state.value
+        if (s.loading || s.isSubmitting || s.isPublished) return
+        val uid = session.currentUser.value?.id ?: return
+        val amounts = s.quantities.mapNotNull { (type, value) -> value.parse(type) }
+        val lat = s.latitude.trim().replace(',', '.').toDoubleOrNull()
+        val lon = s.longitude.trim().replace(',', '.').toDoubleOrNull()
+        val point = if (lat != null && lon != null) runCatching { Coordinates(lat, lon) }.getOrNull() else null
+        val error = when {
+            editId != null && loaded == null -> AppTexts.REQUEST_CHANGED
+            amounts.isEmpty() && s.quantities.isEmpty() -> AppTexts.ERR_MATERIAL
+            amounts.size != s.quantities.size -> AppTexts.ERR_WEIGHT_INVALID
+            s.address.isBlank() -> AppTexts.ERR_ADDRESS
+            s.neighborhood.isBlank() -> AppTexts.ERR_NEIGHBORHOOD
+            point == null -> AppTexts.COORDINATES_REQUIRED
+            !s.flexible && (s.date.isBlank() || s.from.isBlank() || s.until <= s.from) -> AppTexts.BAD_SCHEDULE
+            else -> null
+        }
+        if (error != null) { state.value = s.copy(error = error); return }
+        val request = RecycleRequest(id, uid, amounts.first().type, amounts.sumOf { it.estimatedKg },
+            s.address.trim(), s.neighborhood.trim(), if (s.flexible) "" else "${s.date} · ${s.from}–${s.until}",
+            s.notes.trim(), RequestStatus.AVAILABLE, extraMaterials = amounts.drop(1).map { it.type },
+            quantities = amounts, coordinates = point, flexible = s.flexible,
+            pickupDate = if (s.flexible) "" else s.date, fromTime = if (s.flexible) "" else s.from,
+            untilTime = if (s.flexible) "" else s.until)
+        state.value = s.copy(isSubmitting = true, error = null)
         viewModelScope.launch {
-            requestRepository.createRequest(
-                RecycleRequest(
-                    id = "r-" + UUID.randomUUID().toString().take(8),
-                    generatorId = user.id,
-                    material = material,
-                    weightKg = weight,
-                    address = s.address.trim(),
-                    neighborhood = s.neighborhood.trim(),
-                    availability = s.availability.trim(),
-                    notes = s.notes.trim(),
-                    status = RequestStatus.AVAILABLE
-                )
-            )
-            _uiState.update { it.copy(isSubmitting = false, isPublished = true) }
+            try {
+                if (editId == null) repository.createRequest(request) else repository.editRequest(request)
+                state.value = s.copy(isPublished = true)
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { state.value = s.copy(error = AppTexts.WRITE_FAILED) }
         }
     }
 
     companion object {
-        fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                CreateRequestViewModel(container.requestRepository, container.sessionManager)
-            }
+        fun factory(container: AppContainer, editId: String?) = viewModelFactory {
+            initializer { CreateRequestViewModel(container.requestRepository, container.sessionManager, editId) }
         }
     }
 }

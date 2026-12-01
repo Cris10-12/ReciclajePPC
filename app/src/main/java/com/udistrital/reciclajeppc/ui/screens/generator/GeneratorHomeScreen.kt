@@ -53,13 +53,13 @@ fun GeneratorHomeScreen(
         Box {
             BrandHeader(verticalPadding = 28.dp) {
                 Text(
-                    text = if (state.userName.isBlank()) "¡Hola!" else "¡Hola, ${state.userName}!",
+                    text = if (state.userName.isBlank()) AppTexts.GREET else AppTexts.GREET_NAME.format(state.userName),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimary
                 )
                 Text(
-                    text = "Modo Generador · esto es lo que has reciclado",
+                    text = AppTexts.GEN_STATS,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
                 )
@@ -83,19 +83,19 @@ fun GeneratorHomeScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
                 StatCard(
                     value = state.activeRequests.size.toString(),
-                    label = "Activas",
+                    label = AppTexts.ACTIVE,
                     icon = Icons.Filled.Schedule,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     value = state.completedCount.toString(),
-                    label = "Completadas",
+                    label = AppTexts.DONE,
                     icon = Icons.Filled.CheckCircle,
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     value = formatWeight(state.recycledKg),
-                    label = "Reciclado",
+                    label = AppTexts.RECYCLED,
                     icon = Icons.Filled.Recycling,
                     modifier = Modifier.weight(1f)
                 )
@@ -108,15 +108,15 @@ fun GeneratorHomeScreen(
             )
 
             SectionHeader(
-                title = "Solicitudes activas",
-                actionText = "Ver todas",
+                title = AppTexts.ACTIVE_LIST,
+                actionText = AppTexts.SEE_ALL,
                 onAction = onSeeAll
             )
 
             if (state.activeRequests.isEmpty()) {
                 EmptyState(
-                    message = "No tienes solicitudes activas",
-                    hint = "Publica tu primera solicitud y un reciclador la verá."
+                    message = AppTexts.NO_ACTIVE,
+                    hint = AppTexts.FIRST_REQUEST
                 )
             } else {
                 state.activeRequests.take(3).forEach { request ->

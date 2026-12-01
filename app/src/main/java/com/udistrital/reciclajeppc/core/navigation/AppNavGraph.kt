@@ -21,6 +21,7 @@ import androidx.navigation.navArgument
 import com.udistrital.reciclajeppc.AppContainer
 import com.udistrital.reciclajeppc.core.constants.AppTexts
 import com.udistrital.reciclajeppc.core.util.forRole
+import com.udistrital.reciclajeppc.domain.model.RequestStatus
 import com.udistrital.reciclajeppc.domain.model.ConnectionStatus
 import com.udistrital.reciclajeppc.domain.repository.DuplicateDocumentException
 import com.udistrital.reciclajeppc.ui.components.BottomNavBar
@@ -76,15 +77,33 @@ fun AppNavGraph(container: AppContainer) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    var lastRole by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(com.udistrital.reciclajeppc.domain.model.UserRole.GENERATOR) }
+    var restoring by remember { mutableStateOf(true) }
+    androidx.compose.runtime.LaunchedEffect(sessionManager) {
+        if (sessionManager.currentUser.value == null) sessionManager.restore()
+        if (sessionManager.currentUser.value != null) sessionManager.setRole(lastRole)
+        restoring = false
+    }
+    if (restoring) {
+        androidx.compose.material3.CircularProgressIndicator()
+        return
+    }
+    val startRoute = remember { if (sessionManager.currentUser.value == null) Routes.LOGIN else Routes.MAIN_MENU }
     val role by sessionManager.activeRole.collectAsState()
     val user by sessionManager.currentUser.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(user?.id, currentRoute) {
+        if (user == null && currentRoute != null && currentRoute !in setOf(Routes.LOGIN, Routes.REGISTER)) {
+            navController.navigate(Routes.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
+        }
+    }
     val scope = rememberCoroutineScope()
     val myConversations by remember(user?.id) {
         user?.let { container.messageRepository.observeConversations(it.id) }
             ?: flowOf(emptyList())
     }.collectAsState(initial = emptyList())
-    val allRequests by container.requestRepository
-        .observeRequests()
+    val allRequests by remember(user?.id) {
+        if (user == null) flowOf(emptyList()) else container.requestRepository.observeRequests()
+    }
         .collectAsState(initial = emptyList())
     val unreadMessages = user?.id?.let { myId ->
         myConversations.forRole(allRequests, myId, role).sumOf { it.unreadFor(myId) }
@@ -111,7 +130,24 @@ fun AppNavGraph(container: AppContainer) {
         navController.navigate(Routes.MESSAGES) { launchSingleTop = true }
     }
 
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+    androidx.compose.runtime.LaunchedEffect(user?.id) {
+        if (user != null) com.udistrital.reciclajeppc.data.firebase.readFailures.collect {
+            snackbar.showSnackbar(AppTexts.READ_FAILED)
+        }
+    }
+    var previousStatuses by remember(user?.id) { mutableStateOf(emptyMap<String, RequestStatus>()) }
+    androidx.compose.runtime.LaunchedEffect(allRequests, user?.id) {
+        val uid = user?.id ?: return@LaunchedEffect
+        val personal = allRequests.filter { it.generatorId == uid || it.recyclerId == uid }
+        val changed = personal.filter { previousStatuses[it.id]?.let { old -> old != it.status } == true }
+        previousStatuses = personal.associate { it.id to it.status }
+        changed.lastOrNull()?.let { request ->
+            snackbar.showSnackbar("${request.material.label} · ${request.status.label}")
+        }
+    }
     Scaffold(
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         bottomBar = {
             if (currentRoute in Routes.tabRoutes) {
                 BottomNavBar(
@@ -127,17 +163,35 @@ fun AppNavGraph(container: AppContainer) {
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = Routes.LOGIN,
+            startDestination = startRoute,
             modifier = Modifier.padding(padding)
         ) {
             // ---------- Acceso ----------
             composable(Routes.LOGIN) {
-                LoginScreen(
+                var feedback by remember { mutableStateOf("") }
+                var busy by remember { mutableStateOf(false) }
+                val authScope = rememberCoroutineScope()
+                LoginScreen(feedback = feedback, busy = busy,
+                    onReset = { email ->
+                        if (!busy) {
+                            busy = true
+                            authScope.launch {
+                                feedback = if (container.authRepository.resetPassword(email).isSuccess)
+                                    AppTexts.RESET_SENT else AppTexts.RESET_FAILED
+                                busy = false
+                            }
+                        }
+                    },
                     onLogin = { email, password ->
-                        scope.launch {
-                            sessionManager.login(email, password)
-                            navController.navigate(Routes.MAIN_MENU) {
-                                popUpTo(Routes.LOGIN) { inclusive = true }
+                        if (!busy) {
+                            busy = true
+                            authScope.launch {
+                                sessionManager.login(email, password).onSuccess {
+                                    navController.navigate(Routes.MAIN_MENU) {
+                                        popUpTo(Routes.LOGIN) { inclusive = true }
+                                    }
+                                }.onFailure { feedback = AppTexts.LOGIN_FAILED }
+                                busy = false
                             }
                         }
                     },
@@ -145,14 +199,19 @@ fun AppNavGraph(container: AppContainer) {
                 )
             }
             composable(Routes.REGISTER) {
+                var registering by remember { mutableStateOf(false) }
+                val registerScope = rememberCoroutineScope()
                 var registerError by remember { mutableStateOf<String?>(null) }
 
                 RegisterScreen(
                     submitError = registerError,
+                    busy = registering,
                     onRegister = { name, email, documentType, documentNumber,
                                    phone, neighborhood, password ->
+                        if (registering) return@RegisterScreen
+                        registering = true
                         registerError = null
-                        scope.launch {
+                        registerScope.launch {
                             sessionManager.register(
                                 name, email, documentType, documentNumber,
                                 phone, neighborhood, password
@@ -161,6 +220,7 @@ fun AppNavGraph(container: AppContainer) {
                                     popUpTo(Routes.LOGIN) { inclusive = true }
                                 }
                             }.onFailure { error ->
+                                registering = false
                                 registerError = if (error is DuplicateDocumentException) {
                                     AppTexts.ERR_DOC_DUPLICATE
                                 } else {
@@ -176,6 +236,7 @@ fun AppNavGraph(container: AppContainer) {
                 MainMenuScreen(
                     userName = user?.name?.substringBefore(" ").orEmpty(),
                     onSelectRole = { selected ->
+                        lastRole = selected
                         sessionManager.setRole(selected)
                         navController.navigate(Routes.homeFor(selected)) {
                             popUpTo(Routes.MAIN_MENU) { inclusive = true }
@@ -183,6 +244,7 @@ fun AppNavGraph(container: AppContainer) {
                     },
                     onLogout = {
                         scope.launch {
+                            lastRole = com.udistrital.reciclajeppc.domain.model.UserRole.GENERATOR
                             sessionManager.logout()
                             navController.navigate(Routes.LOGIN) {
                                 popUpTo(navController.graph.id) { inclusive = true }
@@ -192,7 +254,7 @@ fun AppNavGraph(container: AppContainer) {
                 )
             }
 
-            // ---------- Generador ----------
+            //Generador
             composable(Routes.GENERATOR_HOME) {
                 val viewModel: GeneratorHomeViewModel =
                     viewModel(factory = GeneratorHomeViewModel.factory(container))
@@ -210,19 +272,18 @@ fun AppNavGraph(container: AppContainer) {
                     }
                 )
             }
-            composable(Routes.CREATE_REQUEST) {
+            composable(Routes.CREATE_REQUEST + "?edit={edit}",
+                arguments = listOf(navArgument("edit") { type = NavType.StringType; nullable = true; defaultValue = null })
+            ) { entry ->
+                val editId = entry.arguments?.getString("edit")
                 val viewModel: CreateRequestViewModel =
-                    viewModel(factory = CreateRequestViewModel.factory(container))
+                    viewModel(factory = CreateRequestViewModel.factory(container, editId))
                 val state by viewModel.uiState.collectAsState()
 
                 CreateRequestScreen(
                     state = state,
-                    onMaterialToggle = viewModel::onMaterialToggle,
-                    onWeightChange = viewModel::onWeightChange,
-                    onAddressChange = viewModel::onAddressChange,
-                    onNeighborhoodChange = viewModel::onNeighborhoodChange,
-                    onAvailabilityChange = viewModel::onAvailabilityChange,
-                    onNotesChange = viewModel::onNotesChange,
+                    editing = editId != null,
+                    onUpdate = viewModel::update,
                     onSubmit = viewModel::submit,
                     onPublished = { navController.popBackStack() },
                     onBack = { navController.popBackStack() }
@@ -245,7 +306,7 @@ fun AppNavGraph(container: AppContainer) {
                 )
             }
 
-            // ---------- Reciclador ----------
+            //Reciclador
             composable(Routes.RECYCLER_HOME) {
                 val viewModel: RecyclerHomeViewModel =
                     viewModel(factory = RecyclerHomeViewModel.factory(container))
@@ -298,7 +359,7 @@ fun AppNavGraph(container: AppContainer) {
                 )
             }
 
-            // ---------- Compartidas ----------
+            //Compartidas
             composable(Routes.HISTORY) {
                 val viewModel: HistoryViewModel =
                     viewModel(factory = HistoryViewModel.factory(container))
@@ -325,9 +386,11 @@ fun AppNavGraph(container: AppContainer) {
 
                 RequestDetailScreen(
                     state = state,
-                    onAccept = viewModel::accept,
-                    onComplete = viewModel::complete,
-                    onCancel = viewModel::cancel,
+                    onAccept = { viewModel.changeStatus(RequestStatus.ACCEPTED) },
+                    onStart = { viewModel.changeStatus(RequestStatus.ON_THE_WAY) },
+                    onComplete = { viewModel.changeStatus(RequestStatus.COMPLETED) },
+                    onEdit = { navController.navigate(Routes.CREATE_REQUEST + "?edit=" + id) },
+                    onCancel = { viewModel.changeStatus(RequestStatus.CANCELLED, it) },
                     onUserClick = openUser,
                     onToggleFavorite = viewModel::toggleFavorite,
                     onOpenChat = {
@@ -364,6 +427,7 @@ fun AppNavGraph(container: AppContainer) {
                     state = state,
                     onDraftChange = viewModel::onDraftChange,
                     onSend = viewModel::send,
+                    onRead = viewModel::markRead,
                     onUserClick = openUser,
                     onRequestClick = { requestId ->
                         navController.navigate(Routes.requestDetail(requestId))
@@ -414,6 +478,7 @@ fun AppNavGraph(container: AppContainer) {
                     },
                     onLogout = {
                         scope.launch {
+                            lastRole = com.udistrital.reciclajeppc.domain.model.UserRole.GENERATOR
                             sessionManager.logout()
                             navController.navigate(Routes.LOGIN) {
                                 popUpTo(navController.graph.id) { inclusive = true }
@@ -580,7 +645,7 @@ fun AppNavGraph(container: AppContainer) {
     }
 }
 
-/** Cambia de pestaña sin acumular pantallas ni perder el estado. */
+/**cambia de pestaña sin acumular pantallas ni perder el estado*/
 private fun NavHostController.navigateToTab(route: String, homeRoute: String) {
     navigate(route) {
         popUpTo(homeRoute) { saveState = true }
@@ -589,10 +654,10 @@ private fun NavHostController.navigateToTab(route: String, homeRoute: String) {
     }
 }
 
-/** Pantallas que forman una cadena de perfiles y listas de conexiones. */
+/**pantallas que forman una cadena de perfiles y listas de conexiones*/
 private val profileTrailRoutes = setOf(Routes.PUBLIC_PROFILE, Routes.USER_CONNECTIONS)
 
-/** Abre la pestaña Perfil desde cualquier pantalla, descartando lo recorrido. */
+/**abre la pestaña Perfil desde cualquier pantalla, descartando lo recorrido*/
 private fun NavHostController.openOwnProfile(homeRoute: String) {
     navigate(Routes.PROFILE) {
         popUpTo(homeRoute) { saveState = false }
@@ -600,7 +665,7 @@ private fun NavHostController.openOwnProfile(homeRoute: String) {
     }
 }
 
-/** Sale de la cadena de perfiles y vuelve a la pantalla donde empezó. */
+/**sale de la cadena de perfiles y vuelve a la pantalla donde empezó*/
 private fun NavHostController.closeProfileTrail() {
     var guard = 0
     while (currentDestination?.route in profileTrailRoutes && guard < 50) {

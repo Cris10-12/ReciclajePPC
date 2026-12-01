@@ -10,6 +10,11 @@ fun User.toFirestore(): Map<String, Any?> = mapOf(
     "avatarUri" to avatarUri, "roles" to roles.map { it.name }
 )
 
+fun User.publicFields(): Map<String, Any?> = mapOf(
+    "name" to name, "neighborhood" to neighborhood, "bio" to bio, "avatarUri" to avatarUri,
+    "roles" to roles.map { it.name }
+)
+
 fun DocumentSnapshot.toUser(): User? {
     if (!exists()) return null
     val roles = (get("roles") as? List<*>)
@@ -34,12 +39,30 @@ fun RecycleRequest.toFirestore(): Map<String, Any?> = mapOf(
     "address" to address, "neighborhood" to neighborhood, "availability" to availability,
     "notes" to notes, "status" to status.name, "recyclerId" to recyclerId,
     "extraMaterials" to extraMaterials.map { it.name },
-    "createdAt" to System.currentTimeMillis()
+    "createdAt" to createdAt, "cancellationReason" to cancellationReason,
+    "latitude" to coordinates?.latitude, "longitude" to coordinates?.longitude,
+    "flexible" to flexible, "pickupDate" to pickupDate, "fromTime" to fromTime, "untilTime" to untilTime,
+    "quantities" to quantities.map { mapOf("type" to it.type.name, "mode" to it.mode.name,
+        "minimum" to it.minimum, "maximum" to it.maximum) }
 )
 
 fun DocumentSnapshot.toRequest(): RecycleRequest? {
     if (!exists()) return null
+    val lat = getDouble("latitude")
+    val lon = getDouble("longitude")
     return RecycleRequest(
+        coordinates = if (lat != null && lon != null) runCatching { Coordinates(lat, lon) }.getOrNull() else null,
+        quantities = (get("quantities") as? List<*>).orEmpty().mapNotNull { row ->
+            val q = row as? Map<*, *> ?: return@mapNotNull null
+            val type = (q["type"] as? String).toEnumOrNull<MaterialType>() ?: return@mapNotNull null
+            val mode = (q["mode"] as? String).toEnumOrNull<QuantityMode>() ?: return@mapNotNull null
+            val min = (q["minimum"] as? Number)?.toDouble() ?: return@mapNotNull null
+            val max = (q["maximum"] as? Number)?.toDouble() ?: min
+            runCatching { MaterialQuantity(type, mode, min, max) }.getOrNull()
+        },
+        createdAt = getLong("createdAt") ?: 0L, cancellationReason = getString("cancellationReason").orEmpty(),
+        flexible = getBoolean("flexible") == true, pickupDate = getString("pickupDate").orEmpty(),
+        fromTime = getString("fromTime").orEmpty(), untilTime = getString("untilTime").orEmpty(),
         id = id,
         generatorId = getString("generatorId") ?: return null,
         material = getString("material").toEnumOrNull<MaterialType>() ?: return null,
@@ -48,7 +71,7 @@ fun DocumentSnapshot.toRequest(): RecycleRequest? {
         neighborhood = getString("neighborhood") ?: "",
         availability = getString("availability") ?: "",
         notes = getString("notes") ?: "",
-        status = getString("status").toEnumOrNull<RequestStatus>() ?: RequestStatus.AVAILABLE,
+        status = getString("status").toEnumOrNull<RequestStatus>() ?: return null,
         recyclerId = getString("recyclerId"),
         extraMaterials = (get("extraMaterials") as? List<*>)
             ?.mapNotNull { (it as? String).toEnumOrNull<MaterialType>() } ?: emptyList()

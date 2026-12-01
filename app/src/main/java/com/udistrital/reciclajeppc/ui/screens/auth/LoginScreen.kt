@@ -33,6 +33,7 @@ import com.udistrital.reciclajeppc.ui.components.SecondaryButton
 
 @Composable
 fun LoginScreen(
+    feedback: String, busy: Boolean, onReset: (String) -> Unit,
     onLogin: (email: String, password: String) -> Unit,
     onGoToRegister: () -> Unit
 ) {
@@ -44,8 +45,8 @@ fun LoginScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-        // Encabezado verde con el logo
-        // Encabezado verde con el logo
+        //encabezado verde con el logo
+        //encabezado verde con el logo
         BrandHeader {
             LogoBadge()
             Spacer(Modifier.height(Dimens.spaceMd))
@@ -63,14 +64,14 @@ fun LoginScreen(
                 textAlign = TextAlign.Center
             )
         }
-        // Formulario
+        //formulario
         Column(
             modifier = Modifier.screenPadding(),
             verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
         ) {
             Spacer(Modifier.height(Dimens.spaceSm))
             Text(
-                text = "Bienvenido",
+                text = AppTexts.WELCOME,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
@@ -78,28 +79,33 @@ fun LoginScreen(
             AppTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = "Correo electrónico",
+                label = AppTexts.EMAIL_ADDRESS,
                 leadingIcon = Icons.Filled.Email,
                 keyboardType = KeyboardType.Email
             )
             AppTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = "Contraseña",
+                label = AppTexts.PASSWORD,
                 leadingIcon = Icons.Filled.Lock,
                 isPassword = true
             )
             Spacer(Modifier.height(Dimens.spaceXs))
             PrimaryButton(
                 text = AppTexts.LOGIN,
+                enabled = !busy && email.isNotBlank() && password.isNotEmpty(),
                 onClick = { onLogin(email, password) }
             )
             SecondaryButton(
                 text = AppTexts.CREATE_ACCOUNT,
+                enabled = !busy,
                 onClick = onGoToRegister
             )
+            androidx.compose.material3.TextButton(enabled = !busy && email.isNotBlank(),
+                onClick = { onReset(email) }) { Text(AppTexts.RESET_PASSWORD) }
+            com.udistrital.reciclajeppc.ui.components.LanguagePicker()
             Text(
-                text = "Modo demostración: puedes entrar con cualquier correo y contraseña.",
+                text = feedback,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

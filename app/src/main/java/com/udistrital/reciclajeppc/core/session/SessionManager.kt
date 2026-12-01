@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Guarda el usuario que inició sesión y el rol activo.
- * Las pantallas observan estos valores y se actualizan solas.
+ guarda el usuario que inicio sesion y el rol activo
+ las pantallas observan estos valores y se actualizan solas
  */
 class SessionManager(
     private val authRepository: AuthRepository,
@@ -23,6 +23,8 @@ class SessionManager(
 
     private val _activeRole = MutableStateFlow(UserRole.GENERATOR)
     val activeRole: StateFlow<UserRole> = _activeRole.asStateFlow()
+
+    suspend fun restore() = authRepository.restore().onSuccess { it?.let(::startSession) }
 
     suspend fun login(email: String, password: String): Result<User> =
         authRepository.login(email, password).onSuccess { startSession(it) }
@@ -40,7 +42,7 @@ class SessionManager(
             name, email, documentType, documentNumber, phone, neighborhood, password
         ).onSuccess { startSession(it) }
 
-    /** Guarda los cambios del perfil y refresca el usuario de la sesión. */
+    /**guarda los cambios del perfil y refresca el usuario de la sesión*/
     suspend fun updateProfile(
         name: String,
         phone: String,

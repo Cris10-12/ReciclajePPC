@@ -62,7 +62,7 @@ fun UserConnectionsScreen(
             )
         } else {
             Text(
-                text = pluralize(state.users.size, "conexión", "conexiones"),
+                text = pluralize(state.users.size, AppTexts.CON_ONE, AppTexts.CON_MANY),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(

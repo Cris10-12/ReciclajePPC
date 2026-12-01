@@ -11,7 +11,10 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
+val readFailures = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
 object Col {
+    const val PUBLIC_USERS = "publicProfiles"
     const val USERS = "users"
     const val DOCUMENTS = "documents"
     const val REQUESTS = "requests"
@@ -30,7 +33,7 @@ inline fun <reified T : Enum<T>> String?.toEnumOrNull(): T? =
 
 fun <T : Any> Query.observeList(map: (DocumentSnapshot) -> T?): Flow<List<T>> = callbackFlow {
     val registration = addSnapshotListener { snapshot, error ->
-        if (error != null) trySend(emptyList())
+        if (error != null) { readFailures.tryEmit(Unit); trySend(emptyList()) }
         else trySend(snapshot?.documents?.mapNotNull(map) ?: emptyList())
     }
     awaitClose { registration.remove() }
@@ -38,6 +41,7 @@ fun <T : Any> Query.observeList(map: (DocumentSnapshot) -> T?): Flow<List<T>> = 
 
 fun <T : Any> DocumentReference.observeDoc(map: (DocumentSnapshot) -> T?): Flow<T?> = callbackFlow {
     val registration = addSnapshotListener { snapshot, error ->
+        if (error != null) readFailures.tryEmit(Unit)
         trySend(if (error != null || snapshot == null) null else map(snapshot))
     }
     awaitClose { registration.remove() }

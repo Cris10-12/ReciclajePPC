@@ -12,7 +12,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import com.udistrital.reciclajeppc.domain.model.Coordinates
+import com.udistrital.reciclajeppc.ui.components.LocationButton
 import androidx.compose.ui.Modifier
 import com.udistrital.reciclajeppc.core.constants.AppTexts
 import com.udistrital.reciclajeppc.core.constants.Dimens
@@ -37,6 +39,17 @@ fun ExploreScreen(
     unreadMessages: Int,
     onMessages: () -> Unit
 ) {
+    var origin by remember { mutableStateOf<Coordinates?>(null) }
+    var radius by remember { mutableIntStateOf(0) }
+    var flexibleOnly by remember { mutableStateOf(false) }
+    val distances = remember(state.requests, origin) {
+        state.requests.mapNotNull { r -> origin?.let { point ->
+            r.coordinates?.let { r.id to point.distanceKm(it) }
+        } }.toMap()
+    }
+    val visible = state.requests.filter {
+        (!flexibleOnly || it.flexible) && (radius == 0 || (distances[it.id] ?: Double.MAX_VALUE) <= radius)
+    }.sortedBy { distances[it.id] ?: Double.MAX_VALUE }
     Column(modifier = Modifier.fillMaxSize()) {
         AppTopBar(
             title = AppTexts.EXPLORE_REQUESTS,
@@ -66,14 +79,21 @@ fun ExploreScreen(
             }
         }
 
+        LocationButton { origin = it; if (radius == 0) radius = 5 }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
+            MaterialChip(AppTexts.FLEXIBLE, flexibleOnly, { flexibleOnly = !flexibleOnly })
+            if (origin != null) listOf(0, 2, 5, 10, 25).forEach { km ->
+                MaterialChip(if (km == 0) AppTexts.ANY_DISTANCE else "$km km", radius == km, { radius = km })
+            }
+        }
         Text(
-            text = pluralize(state.requests.size, "solicitud disponible", "solicitudes disponibles"),
+            text = pluralize(visible.size, AppTexts.AVAILABLE_ONE, AppTexts.AVAILABLE_MANY),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Dimens.spaceMd)
         )
 
-        if (state.requests.isEmpty()) {
+        if (visible.isEmpty()) {
             EmptyState(
                 message = AppTexts.EXPLORE_EMPTY,
                 hint = AppTexts.EXPLORE_EMPTY_HINT
@@ -83,8 +103,8 @@ fun ExploreScreen(
                 modifier = Modifier.weight(1f).screenPadding(),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
             ) {
-                items(state.requests, key = { it.id }) { request ->
-                    val generator = state.generators[request.generatorId]
+                items(visible, key = { it.id }) { request ->
+                    distances[request.id]?.let { Text("≈ %.1f km".format(it)) }
                     RequestCard(
                         request = request,
                         onClick = { onRequestClick(request.id) },

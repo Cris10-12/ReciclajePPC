@@ -9,8 +9,8 @@ import com.udistrital.reciclajeppc.domain.repository.DuplicateDocumentException
 
 class FakeAuthRepository(private val users: FakeUserRepository) : AuthRepository {
 
-    // No valida contraseñas. Si el correo pertenece a una cuenta, entra a ella;
-    // con cualquier otro correo entra como Cristian, como hasta ahora.
+    //no valida contraseñas, si el correo pertenece a una cuenta, entra a ella
+    //con cualquier otro correo entra como Cristian, como hasta ahora
     override suspend fun login(email: String, password: String): Result<User> {
         val user = users.findByEmail(email)
             ?: users.findById(FakeData.currentUser.id)
@@ -44,5 +44,7 @@ class FakeAuthRepository(private val users: FakeUserRepository) : AuthRepository
         return Result.success(user)
     }
 
+    override suspend fun resetPassword(email: String) = Result.failure<Unit>(UnsupportedOperationException())
+    override suspend fun restore(): Result<User?> = Result.success(null)
     override suspend fun logout() { /* nada que limpiar por ahora */ }
 }

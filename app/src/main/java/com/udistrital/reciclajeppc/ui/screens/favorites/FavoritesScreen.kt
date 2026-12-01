@@ -42,7 +42,7 @@ fun FavoritesScreen(
             )
         } else {
             Text(
-                text = pluralize(state.items.size, "favorito", "favoritos"),
+                text = pluralize(state.items.size, AppTexts.FAV_ONE, AppTexts.FAV_MANY),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(

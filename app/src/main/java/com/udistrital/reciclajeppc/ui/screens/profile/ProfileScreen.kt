@@ -135,7 +135,7 @@ fun ProfileScreen(
                 }
             }
 
-            // ---- Contadores (calculados, no guardados) ----
+            //contadores (calculados, no guardados)
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
                 StatCard(
                     value = state.connectionCount.toString(),
@@ -168,7 +168,7 @@ fun ProfileScreen(
                 )
             }
 
-            // ---- Datos personales (el documento solo se ve en el perfil propio) ----
+            //datos personales (el documento solo se ve en el perfil propio)
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
@@ -200,7 +200,7 @@ fun ProfileScreen(
                     InfoRow(
                         Icons.Filled.Recycling,
                         AppTexts.PROFILE_ROLES,
-                        user?.roles?.joinToString(" y ") { it.label }.orEmpty()
+                        user?.roles?.joinToString(" ${AppTexts.JOIN_AND} ") { it.label }.orEmpty()
                     )
                     InfoRow(
                         Icons.Filled.Recycling,
@@ -223,7 +223,7 @@ fun ProfileScreen(
             SecondaryButton(
                 text = if (state.pendingRequestCount > 0) {
                     "${AppTexts.MY_CONNECTIONS} · " +
-                            pluralize(state.pendingRequestCount, "solicitud nueva", "solicitudes nuevas")
+                            pluralize(state.pendingRequestCount, AppTexts.NEW_ONE, AppTexts.NEW_MANY)
                 } else {
                     AppTexts.MY_CONNECTIONS
                 },

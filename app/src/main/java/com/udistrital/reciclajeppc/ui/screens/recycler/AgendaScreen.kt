@@ -60,8 +60,8 @@ fun AgendaScreen(
                 Text(
                     text = pluralize(
                         state.requests.size,
-                        "recolección pendiente",
-                        "recolecciones pendientes"
+                        AppTexts.PICK_ONE,
+                        AppTexts.PICK_MANY
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

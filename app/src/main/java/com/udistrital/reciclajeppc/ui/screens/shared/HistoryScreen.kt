@@ -39,8 +39,8 @@ fun HistoryScreen(
             verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
         ) {
             Text(
-                text = "Modo ${state.role.label} · " +
-                        "${pluralize(state.completedCount, "completada", "completadas")} · " +
+                text = "${state.role.label} · " +
+                        "${pluralize(state.completedCount, AppTexts.COMPLETED_ONE, AppTexts.COMPLETED_MANY)} · " +
                         formatWeight(state.completedKg),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

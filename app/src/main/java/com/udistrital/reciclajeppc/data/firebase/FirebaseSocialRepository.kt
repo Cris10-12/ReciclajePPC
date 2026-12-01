@@ -1,5 +1,6 @@
 package com.udistrital.reciclajeppc.data.firebase
 
+import com.google.firebase.auth.auth
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestore
@@ -24,7 +25,10 @@ class FirebaseSocialRepository(
 
 
     override fun observeConnections(userId: String): Flow<List<Connection>> =
-        connections.whereArrayContains("userIds", userId).observeList { it.toConnection() }
+        connections.whereArrayContains("userIds", userId).let { query ->
+            if (userId == com.google.firebase.Firebase.auth.currentUser?.uid) query
+            else query.whereEqualTo("status", ConnectionStatus.ACCEPTED.name)
+        }.observeList { it.toConnection() }
 
     override suspend fun sendRequest(requesterId: String, receiverId: String): Result<Unit> {
         if (requesterId == receiverId) return Result.failure(SocialError.SelfAction)

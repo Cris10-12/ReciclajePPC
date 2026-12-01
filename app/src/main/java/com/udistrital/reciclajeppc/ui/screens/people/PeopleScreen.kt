@@ -85,7 +85,7 @@ fun PeopleScreen(
             }
             if (state.people.isNotEmpty()) {
                 Text(
-                    text = pluralize(state.people.size, "persona", "personas"),
+                    text = pluralize(state.people.size, AppTexts.PERSON_ONE, AppTexts.PERSON_MANY),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -144,7 +144,7 @@ fun PeopleScreen(
     }
 }
 
-/** Atajos con contadores: conexiones, favoritos y solicitudes recibidas. */
+/**atajos con contadores: conexiones, favoritos y solicitudes recibidas*/
 @Composable
 private fun PeopleShortcuts(
     state: PeopleUiState,

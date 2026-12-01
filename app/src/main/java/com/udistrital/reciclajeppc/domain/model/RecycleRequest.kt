@@ -11,9 +11,17 @@ data class RecycleRequest(
     val notes: String,
     val status: RequestStatus,
     val recyclerId: String? = null,
-    val extraMaterials: List<MaterialType> = emptyList()
+    val extraMaterials: List<MaterialType> = emptyList(),
+    val quantities: List<MaterialQuantity> = emptyList(),
+    val coordinates: Coordinates? = null,
+    val flexible: Boolean = false,
+    val pickupDate: String = "",
+    val fromTime: String = "",
+    val untilTime: String = "",
+    val cancellationReason: String = "",
+    val createdAt: Long = System.currentTimeMillis()
 ) {
-    /** Todos los materiales de la solicitud (el principal va primero). */
+    /**Todos los materiales de la solicitud (el principal va primero)*/
     val materials: List<MaterialType>
         get() = (listOf(material) + extraMaterials).distinct()
 }

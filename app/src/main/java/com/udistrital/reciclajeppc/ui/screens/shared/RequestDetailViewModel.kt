@@ -1,6 +1,7 @@
 package com.udistrital.reciclajeppc.ui.screens.shared
 
 import androidx.lifecycle.ViewModel
+import com.udistrital.reciclajeppc.core.constants.AppTexts
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -35,6 +36,7 @@ data class RequestDetailUiState(
     val currentUserId: String? = null,
     val favoriteIds: Set<String> = emptySet(),
     val canAccept: Boolean = false,
+    val canStart: Boolean = false,
     val canComplete: Boolean = false,
     val canCancel: Boolean = false,
     val canChat: Boolean = false,
@@ -71,7 +73,7 @@ class RequestDetailViewModel(
         myFavorites
     ) { request, user, (isWorking, chatErr), users, favorites ->
         if (request == null) {
-            RequestDetailUiState(isLoading = false, request = null)
+            RequestDetailUiState(isLoading = false, request = null, chatError = chatErr)
         } else {
             val isOwner = request.generatorId == user?.id
             val isMine = user != null && request.recyclerId == user.id
@@ -82,15 +84,11 @@ class RequestDetailViewModel(
                 recycler = users.firstOrNull { it.id == request.recyclerId },
                 currentUserId = user?.id,
                 favoriteIds = favorites.map { it.favoriteUserId }.toSet(),
-                canAccept = !isOwner && request.status == RequestStatus.AVAILABLE,
-                canComplete = !isOwner && isMine && request.status == RequestStatus.ACCEPTED,
-                canCancel = isOwner &&
-                        (request.status == RequestStatus.AVAILABLE ||
-                                request.status == RequestStatus.ACCEPTED),
-                canChat = (isOwner || isMine) &&
-                        request.recyclerId != null &&
-                        (request.status == RequestStatus.ACCEPTED ||
-                                request.status == RequestStatus.COMPLETED),
+                canAccept = user != null && !isOwner && request.status == RequestStatus.AVAILABLE,
+                canStart = isMine && request.status == RequestStatus.ACCEPTED,
+                canComplete = isMine && request.status == RequestStatus.ON_THE_WAY,
+                canCancel = (isOwner || isMine) && request.status.isOpen,
+                canChat = (isOwner || isMine) && request.recyclerId != null,
                 chatError = chatErr,
                 isWorking = isWorking
             )
@@ -101,21 +99,17 @@ class RequestDetailViewModel(
         initialValue = RequestDetailUiState()
     )
 
-    fun accept() {
+    fun changeStatus(target: RequestStatus, reason: String = "") {
         val user = sessionManager.currentUser.value ?: return
-        runAction { requestRepository.acceptRequest(requestId, user.id) }
+        runAction { requestRepository.changeStatus(requestId, user.id, target, reason) }
     }
-
-    fun complete() = runAction { requestRepository.completeRequest(requestId) }
-
-    fun cancel() = runAction { requestRepository.cancelRequest(requestId) }
 
     fun toggleFavorite(targetId: String) {
         val me = sessionManager.currentUser.value ?: return
         viewModelScope.launch { socialRepository.toggleFavorite(me.id, targetId) }
     }
 
-    /** Abre (o crea) la conversación de esta solicitud y avisa con su id. */
+    /**abre (o crea) la conversación de esta solicitud y avisa con su id*/
     fun openChat(onOpen: (String) -> Unit) {
         val me = sessionManager.currentUser.value ?: return
         if (working.value) return
@@ -137,7 +131,12 @@ class RequestDetailViewModel(
         viewModelScope.launch {
             working.value = true
             try {
+                chatError.value = null
                 block()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                chatError.value = AppTexts.REQUEST_CHANGED
             } finally {
                 working.value = false
             }

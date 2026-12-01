@@ -4,28 +4,52 @@ import com.google.firebase.Firebase
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestore
-import com.udistrital.reciclajeppc.core.util.newId
 import com.udistrital.reciclajeppc.domain.model.Conversation
 import com.udistrital.reciclajeppc.domain.model.RequestStatus
 import com.udistrital.reciclajeppc.domain.repository.MessageError
 import com.udistrital.reciclajeppc.domain.repository.MessageRepository
 import com.udistrital.reciclajeppc.domain.repository.RequestRepository
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.Flow
+import com.udistrital.reciclajeppc.domain.model.ChatMessage
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
 
 class FirebaseMessageRepository(
     private val requestRepository: RequestRepository,
-    db: FirebaseFirestore = Firebase.firestore
+    private val db: FirebaseFirestore = Firebase.firestore
 ) : MessageRepository {
 
     private val col = db.collection(Col.CONVERSATIONS)
 
+    private fun withMessages(header: Conversation): Flow<Conversation> {
+        val messages = col.document(header.id).collection("messages").observeList { doc ->
+            val sender = doc.getString("senderId") ?: return@observeList null
+            val text = doc.getString("text") ?: return@observeList null
+            val time = doc.getTimestamp("createdAt")?.toDate()?.time ?: doc.getLong("sentAt") ?: 0L
+            ChatMessage(doc.id, sender, text, time)
+        }
+        return messages.map { stored ->
+            header.copy(messages = (header.messages + stored).sortedWith(compareBy({ it.sentAt }, { it.id })))
+        }
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     override fun observeConversations(userId: String): Flow<List<Conversation>> =
         col.whereArrayContains("participantIds", userId).observeList { it.toConversation() }
+            .flatMapLatest { headers ->
+                if (headers.isEmpty()) flowOf(emptyList())
+                else combine(headers.map(::withMessages)) { it.toList() }
+            }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     override fun observeConversation(id: String): Flow<Conversation?> =
-        col.document(id).observeDoc { it.toConversation() }
+        col.document(id).observeDoc { it.toConversation() }.flatMapLatest { header ->
+            if (header == null) flowOf(null) else withMessages(header)
+        }
 
     override suspend fun getOrCreateConversation(requestId: String, userId: String): Result<String> {
         val request = requestRepository.observeRequest(requestId).first()
@@ -37,28 +61,19 @@ class FirebaseMessageRepository(
         if (!isParticipant) return Result.failure(MessageError.NotParticipant)
 
         val ref = col.document("c-$requestId")
-        val exists = try {
-            ref.get().await().exists()
-        } catch (e: Exception) {
-            return Result.failure(e)
-        }
-        if (exists) return Result.success(ref.id)
-
-        val canStart = request.status == RequestStatus.ACCEPTED ||
-                request.status == RequestStatus.COMPLETED
-        if (recyclerId == null || !canStart) return Result.failure(MessageError.NotAllowed)
-
-        val now = System.currentTimeMillis()
+        if (recyclerId == null) return Result.failure(MessageError.NotAllowed)
         return firestoreCall {
-            ref.set(
-                mapOf(
+            db.runTransaction { tx ->
+                if (tx.get(ref).exists()) return@runTransaction ref.id
+                if (!request.status.isAssigned && request.status != RequestStatus.COMPLETED) throw MessageError.NotAllowed
+                tx.set(ref, mapOf(
                     "requestId" to requestId,
                     "participantIds" to listOf(request.generatorId, recyclerId),
-                    "lastRead" to mapOf(request.generatorId to now, recyclerId to now),
+                    "lastRead" to mapOf(request.generatorId to 0L, recyclerId to 0L),
                     "messages" to emptyList<Map<String, Any>>()
-                )
-            ).await()
-            ref.id
+                ))
+                ref.id
+            }.await()
         }
     }
 
@@ -67,33 +82,12 @@ class FirebaseMessageRepository(
         senderId: String,
         text: String
     ): Result<Unit> {
-        val ref = col.document(conversationId)
-        val conversation = try {
-            ref.get().await().toConversation()
-        } catch (e: Exception) {
-            null
-        } ?: return Result.failure(MessageError.NotFound)
-        if (!conversation.involves(senderId)) return Result.failure(MessageError.NotParticipant)
-
-        val request = requestRepository.observeRequest(conversation.requestId).first()
-        if (request == null || request.status == RequestStatus.CANCELLED) {
-            return Result.failure(MessageError.NotAllowed)
-        }
-
         val body = text.trim()
         if (body.isEmpty()) return Result.failure(MessageError.EmptyMessage)
-
-        val now = System.currentTimeMillis()
-        val message = mapOf(
-            "id" to newId("m"), "senderId" to senderId, "text" to body, "sentAt" to now
-        )
         return firestoreCall {
-            ref.update(
-                mapOf(
-                    "messages" to FieldValue.arrayUnion(message),
-                    "lastRead.$senderId" to now
-                )
-            ).await()
+            val message = col.document(conversationId).collection("messages").document()
+            message.set(mapOf("senderId" to senderId, "text" to body,
+                "sentAt" to System.currentTimeMillis(), "createdAt" to FieldValue.serverTimestamp())).await()
             Unit
         }
     }
@@ -101,10 +95,12 @@ class FirebaseMessageRepository(
     override suspend fun markAsRead(conversationId: String, userId: String) {
         firestoreCall {
             val ref = col.document(conversationId)
-            val conversation = ref.get().await().toConversation()
-            if (conversation != null && conversation.unreadFor(userId) > 0) {
-                ref.update("lastRead.$userId", System.currentTimeMillis()).await()
-            }
+            val seen = observeConversation(conversationId).first() ?: return@firestoreCall
+            val time = seen.messages.lastOrNull()?.sentAt ?: return@firestoreCall
+            db.runTransaction { tx ->
+                val previous = tx.get(ref).toConversation()?.participants?.find { it.userId == userId }?.lastReadAt ?: 0L
+                if (time > previous) tx.update(ref, "lastRead.$userId", time)
+            }.await()
             Unit
         }
     }

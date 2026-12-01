@@ -41,7 +41,7 @@ class GeneratorHomeViewModel(
         GeneratorHomeUiState(
             userName = user?.name?.substringBefore(" ").orEmpty(),
             activeRequests = mine.filter {
-                it.status == RequestStatus.AVAILABLE || it.status == RequestStatus.ACCEPTED
+                it.status.isOpen
             },
             completedCount = completed.size,
             recycledKg = completed.sumOf { it.weightKg },

@@ -45,7 +45,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import com.udistrital.reciclajeppc.ui.components.SharedPhoto
 import com.udistrital.reciclajeppc.core.constants.AppTexts
 import com.udistrital.reciclajeppc.core.constants.Dimens
 import com.udistrital.reciclajeppc.core.util.cardPadding
@@ -147,7 +147,7 @@ fun PublicProfileScreen(
                     )
                 }
                 Text(
-                    text = user.roles.joinToString(" y ") { it.label },
+                    text = user.roles.joinToString(" ${AppTexts.JOIN_AND} ") { it.label },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -308,7 +308,7 @@ fun PublicProfileScreen(
                             horizontalArrangement = Arrangement.spacedBy(Dimens.spaceXs)
                         ) {
                             state.previewPhotos.forEach { photo ->
-                                AsyncImage(
+                                SharedPhoto(
                                     model = photo.uri,
                                     contentDescription = photo.caption.ifBlank { null },
                                     contentScale = ContentScale.Crop,

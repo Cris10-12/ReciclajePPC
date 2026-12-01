@@ -61,6 +61,7 @@ fun RegisterScreen(
         password: String
     ) -> Unit,
     onBack: () -> Unit,
+    busy: Boolean = false,
     submitError: String? = null
 ) {
     var name by rememberSaveable { mutableStateOf("") }
@@ -73,13 +74,13 @@ fun RegisterScreen(
     var confirm by rememberSaveable { mutableStateOf("") }
     var submitted by rememberSaveable { mutableStateOf(false) }
 
-    val nameError = if (submitted && name.isBlank()) "Ingresa tu nombre" else null
-    val emailError = if (submitted && !email.contains("@")) "Ingresa un correo válido" else null
+    val nameError = if (submitted && name.isBlank()) AppTexts.ERR_NAME_EMPTY else null
+    val emailError = if (submitted && !email.contains("@")) AppTexts.INVALID_EMAIL else null
     val documentError =
         if (submitted) validateDocument(documentType, documentNumber) else null
-    val passwordError = if (submitted && password.length < 6) "Mínimo 6 caracteres" else null
+    val passwordError = if (submitted && password.length < 6) AppTexts.PASS_MIN else null
     val confirmError =
-        if (submitted && confirm != password) "Las contraseñas no coinciden" else null
+        if (submitted && confirm != password) AppTexts.PASS_MATCH else null
 
     Scaffold(
         topBar = { AppTopBar(title = AppTexts.CREATE_ACCOUNT, onBack = onBack) }
@@ -91,7 +92,7 @@ fun RegisterScreen(
                 .screenPadding(),
             verticalArrangement = Arrangement.spacedBy(Dimens.spaceMd)
         ) {
-            // Aviso sobre los dos roles
+            //aviso sobre los dos roles
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
@@ -111,8 +112,7 @@ fun RegisterScreen(
                     )
                     Spacer(Modifier.width(Dimens.spaceMd))
                     Text(
-                        text = "Con una sola cuenta puedes publicar solicitudes como " +
-                                "Generador y recolectar como Reciclador.",
+                        text = AppTexts.BOTH_ROLES,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
@@ -122,20 +122,20 @@ fun RegisterScreen(
             AppTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = "Nombre completo",
+                label = AppTexts.FIELD_NAME,
                 leadingIcon = Icons.Filled.Person,
                 errorText = nameError
             )
             AppTextField(
                 value = email,
                 onValueChange = { email = it },
-                label = "Correo electrónico",
+                label = AppTexts.EMAIL_ADDRESS,
                 leadingIcon = Icons.Filled.Email,
                 keyboardType = KeyboardType.Email,
                 errorText = emailError
             )
 
-            // ---- Documento de identificación ----
+            //documento de identificaciion
             Text(
                 text = AppTexts.FIELD_DOCUMENT_TYPE,
                 style = MaterialTheme.typography.titleSmall,
@@ -169,20 +169,20 @@ fun RegisterScreen(
             AppTextField(
                 value = phone,
                 onValueChange = { phone = it },
-                label = "Teléfono (opcional)",
+                label = AppTexts.OPT_PHONE,
                 leadingIcon = Icons.Filled.Phone,
                 keyboardType = KeyboardType.Phone
             )
             AppTextField(
                 value = neighborhood,
                 onValueChange = { neighborhood = it },
-                label = "Barrio o localidad (opcional)",
+                label = AppTexts.OPT_AREA,
                 leadingIcon = Icons.Filled.LocationOn
             )
             AppTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = "Contraseña",
+                label = AppTexts.PASSWORD,
                 leadingIcon = Icons.Filled.Lock,
                 isPassword = true,
                 errorText = passwordError
@@ -190,7 +190,7 @@ fun RegisterScreen(
             AppTextField(
                 value = confirm,
                 onValueChange = { confirm = it },
-                label = "Confirmar contraseña",
+                label = AppTexts.CONFIRM_PASS,
                 leadingIcon = Icons.Filled.Lock,
                 isPassword = true,
                 errorText = confirmError
@@ -206,6 +206,7 @@ fun RegisterScreen(
 
             PrimaryButton(
                 text = AppTexts.CREATE_ACCOUNT,
+                enabled = !busy,
                 onClick = {
                     submitted = true
                     val valid = name.isNotBlank() &&

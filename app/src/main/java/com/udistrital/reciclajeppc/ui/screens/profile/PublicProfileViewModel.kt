@@ -135,7 +135,7 @@ class PublicProfileViewModel(
             else -> ConnectionRelation.NONE // rechazada: se puede volver a enviar
         }
 
-        // ---- Chat: una conversación existente con esta persona, o una solicitud compartida ----
+        //Chat: una conversación existente con esta persona o una solicitud compartida
         val existingConversationId = if (myId == null) null else {
             chat.conversations
                 .filter { it.otherUserId(myId) == userId }
@@ -149,7 +149,7 @@ class PublicProfileViewModel(
             }
         }
         val chatRequestId =
-            sharedRequests.firstOrNull { it.status == RequestStatus.ACCEPTED }?.id
+            sharedRequests.firstOrNull { it.status.isAssigned }?.id
                 ?: sharedRequests.firstOrNull { it.status == RequestStatus.COMPLETED }?.id
 
         PublicProfileUiState(
@@ -204,15 +204,14 @@ class PublicProfileViewModel(
         viewModelScope.launch { socialRepository.respond(id, accept) }
     }
 
-    /** Cancela la solicitud enviada o elimina la conexión aceptada. */
+    /**cancela la solicitud enviada o elimina la conexión aceptada*/
     fun removeConnection() {
         val id = uiState.value.connectionId ?: return
         viewModelScope.launch { socialRepository.removeConnection(id) }
     }
 
     /**
-     * Abre el chat con esta persona: usa la conversación existente y, si no hay,
-     * crea la de la solicitud compartida. Avisa con el id de la conversación.
+     *Abre el chat con esta persona: usa la conversación existente y, si no hay crea la de la solicitud compartida y avisa con el id de la conversacion
      */
     fun openChat(onOpen: (String) -> Unit) {
         val me = sessionManager.currentUser.value ?: return

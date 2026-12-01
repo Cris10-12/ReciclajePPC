@@ -28,9 +28,10 @@ data class ChatUiState(
     val contact: User? = null,
     val currentUserId: String? = null,
     val canWrite: Boolean = false,
+    val sending: Boolean = false, val sendError: String? = null,
     val draft: String = ""
 ) {
-    val canSend: Boolean get() = canWrite && draft.isNotBlank()
+    val canSend: Boolean get() = canWrite && !sending && draft.isNotBlank()
 }
 
 class ChatViewModel(
@@ -41,13 +42,12 @@ class ChatViewModel(
     userRepository: UserRepository
 ) : ViewModel() {
 
-    private val draft = MutableStateFlow("")
+    private data class Composer(val text: String = "", val busy: Boolean = false, val error: String? = null)
+    private val draft = MutableStateFlow(Composer())
 
-    init {
-        val me = sessionManager.currentUser.value
-        if (me != null) {
-            viewModelScope.launch { messageRepository.markAsRead(conversationId, me.id) }
-        }
+    fun markRead() {
+        val me = sessionManager.currentUser.value ?: return
+        viewModelScope.launch { messageRepository.markAsRead(conversationId, me.id) }
     }
 
     val uiState: StateFlow<ChatUiState> = combine(
@@ -68,7 +68,7 @@ class ChatViewModel(
             contact = contact,
             currentUserId = me?.id,
             canWrite = request != null && request.status != RequestStatus.CANCELLED,
-            draft = text
+            draft = text.text, sending = text.busy, sendError = text.error
         )
     }.stateIn(
         scope = viewModelScope,
@@ -77,16 +77,19 @@ class ChatViewModel(
     )
 
     fun onDraftChange(value: String) {
-        draft.value = value
+        draft.value = draft.value.copy(text = value.take(2000), error = null)
     }
 
     fun send() {
         val me = sessionManager.currentUser.value ?: return
-        val text = draft.value.trim()
-        if (text.isEmpty() || !uiState.value.canWrite) return
+        val original = draft.value.text
+        val text = original.trim()
+        if (draft.value.busy || text.isEmpty() || !uiState.value.canWrite) return
+        draft.value = draft.value.copy(busy = true, error = null)
         viewModelScope.launch {
             messageRepository.sendMessage(conversationId, me.id, text)
-                .onSuccess { draft.value = "" }
+                .onSuccess { draft.value = Composer(if (draft.value.text == original) "" else draft.value.text) }
+                .onFailure { draft.value = draft.value.copy(busy = false, error = com.udistrital.reciclajeppc.core.constants.AppTexts.SEND_FAILED) }
         }
     }
 

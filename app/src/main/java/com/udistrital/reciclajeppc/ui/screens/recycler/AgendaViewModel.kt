@@ -39,7 +39,7 @@ class AgendaViewModel(
             requests = requests.filter {
                 user != null &&
                         it.recyclerId == user.id &&
-                        it.status == RequestStatus.ACCEPTED
+                        it.status.isAssigned
             },
             users = users.associateBy { it.id }
         )

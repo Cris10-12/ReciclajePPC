@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 
 class FirebasePhotoRepository(
+    private val context: android.content.Context,
     db: FirebaseFirestore = Firebase.firestore
 ) : PhotoRepository {
 
@@ -27,7 +28,7 @@ class FirebasePhotoRepository(
             val photo = Photo(
                 id = newId("ph"),
                 ownerId = ownerId,
-                uri = uri,
+                uri = PhotoContent.share(context, uri),
                 caption = caption.trim(),
                 createdAt = System.currentTimeMillis()
             )

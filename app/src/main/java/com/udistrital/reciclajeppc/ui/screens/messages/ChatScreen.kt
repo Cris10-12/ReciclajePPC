@@ -55,6 +55,7 @@ fun ChatScreen(
     state: ChatUiState,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
+    onRead: () -> Unit,
     onUserClick: (String) -> Unit,
     onRequestClick: (String) -> Unit,
     onBack: () -> Unit
@@ -63,7 +64,9 @@ fun ChatScreen(
     val listState = rememberLazyListState()
     val messageCount = conversation?.messages?.size ?: 0
 
-    LaunchedEffect(messageCount) {
+    LaunchedEffect(conversation?.lastMessage?.id) {
+        val unread = state.currentUserId?.let { conversation?.unreadFor(it) } ?: 0
+        if (unread > 0) onRead()
         if (messageCount > 0) listState.animateScrollToItem(messageCount - 1)
     }
 
@@ -118,6 +121,7 @@ fun ChatScreen(
         }
 
         if (conversation != null) {
+            state.sendError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (state.canWrite) {
                 MessageInput(
                     value = state.draft,

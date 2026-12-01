@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1071534808903",
+    "project_id": "reciclajeapp-7c56b",
+    "storage_bucket": "reciclajeapp-7c56b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1071534808903:android:37a5f22ac522ff41407662",
+        "android_client_info": {
+          "package_name": "com.udistrital.reciclajeppc"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBZrjYGqMnEVJwBgImEPemMp-AN_JEFF8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

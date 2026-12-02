@@ -15,6 +15,10 @@ import com.udistrital.reciclajeppc.domain.model.Conversation
 import com.udistrital.reciclajeppc.domain.model.Favorite
 import com.udistrital.reciclajeppc.domain.model.Photo
 import com.udistrital.reciclajeppc.domain.model.Recommendation
+import com.udistrital.reciclajeppc.core.util.toSocialMessage
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import com.udistrital.reciclajeppc.domain.model.RecycleRequest
 import com.udistrital.reciclajeppc.domain.model.RequestStatus
 import com.udistrital.reciclajeppc.domain.model.User
@@ -100,10 +104,22 @@ class PublicProfileViewModel(
         ProfileData(user, users, connections, recommendations, photos)
     }
 
-    private val myFavorites: Flow<List<Favorite>> =
+    private data class MyData(
+        val favorites: List<Favorite>,
+        val connections: List<Connection>
+    )
+
+    private val myData: Flow<MyData> =
         sessionManager.currentUser.flatMapLatest { me ->
-            if (me == null) flowOf(emptyList()) else socialRepository.observeFavorites(me.id)
+            if (me == null) flowOf(MyData(emptyList(), emptyList()))
+            else combine(
+                socialRepository.observeFavorites(me.id),
+                socialRepository.observeConnections(me.id)
+            ) { favorites, connections -> MyData(favorites, connections) }
         }
+
+    private val _events = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val events: SharedFlow<String> = _events.asSharedFlow()
 
     private val chatContext: Flow<ChatContext> =
         sessionManager.currentUser.flatMapLatest { me ->
@@ -120,12 +136,12 @@ class PublicProfileViewModel(
     val uiState: StateFlow<PublicProfileUiState> = combine(
         profileData,
         sessionManager.currentUser,
-        myFavorites,
+        myData,
         chatContext,
         chatError
-    ) { data, me, favorites, chat, chatErr ->
+    ) { data, me, mine, chat, chatErr ->
         val myId = me?.id
-        val link = data.connections.firstOrNull { it.otherUserId(userId) == myId }
+        val link = mine.connections.firstOrNull { it.otherUserId(myId.orEmpty()) == userId }
         val relation = when {
             link == null -> ConnectionRelation.NONE
             link.status == ConnectionStatus.ACCEPTED -> ConnectionRelation.CONNECTED
@@ -172,7 +188,7 @@ class PublicProfileViewModel(
             previewPhotos = data.photos.take(PREVIEW_PHOTOS),
             relation = relation,
             connectionId = link?.id,
-            isFavorite = favorites.any { it.favoriteUserId == userId },
+            isFavorite = mine.favorites.any { it.favoriteUserId == userId },
             hasRecommendedByMe = data.recommendations.any { it.authorId == myId },
             canMessage = existingConversationId != null || chatRequestId != null,
             existingConversationId = existingConversationId,
@@ -192,7 +208,11 @@ class PublicProfileViewModel(
 
     fun sendRequest() {
         val me = sessionManager.currentUser.value ?: return
-        viewModelScope.launch { socialRepository.sendRequest(me.id, userId) }
+        viewModelScope.launch {
+            socialRepository.sendRequest(me.id, userId)
+                .onSuccess { _events.emit(AppTexts.CONNECT_SENT_INFO) }
+                .onFailure { _events.emit(it.toSocialMessage()) }
+        }
     }
 
     fun acceptRequest() = respond(accept = true)

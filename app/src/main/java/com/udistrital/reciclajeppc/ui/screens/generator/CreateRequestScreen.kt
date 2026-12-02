@@ -59,7 +59,14 @@ fun CreateRequestScreen(state: CreateRequestUiState, editing: Boolean, onUpdate:
             }
             AppTextField(state.address, { onUpdate(state.copy(address = it.take(500))) }, AppTexts.FIELD_ADDRESS)
             AppTextField(state.neighborhood, { onUpdate(state.copy(neighborhood = it.take(150))) }, AppTexts.FIELD_NEIGHBORHOOD)
-            LocationButton { onUpdate(current.copy(latitude = it.latitude.toString(), longitude = it.longitude.toString())) }
+            LocationButton(onResolved = { c, place ->
+                onUpdate(current.copy(
+                    latitude = c.latitude.toString(),
+                    longitude = c.longitude.toString(),
+                    address = place?.address?.take(500)?.ifBlank { null } ?: current.address,
+                    neighborhood = place?.neighborhood?.take(150)?.ifBlank { null } ?: current.neighborhood
+                ))
+            })
             AppTextField(state.latitude, { onUpdate(state.copy(latitude = it)) }, AppTexts.LATITUDE)
             AppTextField(state.longitude, { onUpdate(state.copy(longitude = it)) }, AppTexts.LONGITUDE)
             Row { Checkbox(state.flexible, { onUpdate(state.copy(flexible = it)) }); Text(AppTexts.FLEXIBLE) }

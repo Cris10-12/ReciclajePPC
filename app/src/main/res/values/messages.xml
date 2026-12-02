@@ -13,6 +13,7 @@
     <string name="msg_tagline">Conecta residuos reciclables con quienes los recolectan</string>
     <string name="msg_empty_requests">Aún no hay solicitudes</string>
     <string name="msg_empty_agenda">No tienes recolecciones pendientes</string>
+    <string name="msg_connect_sent_button">Solicitud enviada</string>
     <string name="msg_empty_history">Todavía no tienes recolecciones realizadas</string>
     <string name="msg_empty_messages">No tienes mensajes</string>
     <string name="msg_messages_title">Mensajes</string>

@@ -159,6 +159,8 @@ object AppTexts {
     val EMPTY_SENT_HINT: String get() = context.getString(R.string.msg_empty_sent_hint)
     val SENT_PREFIX: String get() = context.getString(R.string.msg_sent_prefix)
     val CONNECT_SENT_INFO: String get() = context.getString(R.string.msg_connect_sent_info)
+
+    val CONNECT_SENT_BUTTON: String get() = context.getString(R.string.msg_connect_sent_button)
     val CANCEL_CONNECT_REQUEST: String get() = context.getString(R.string.msg_cancel_connect_request)
     val REJECT: String get() = context.getString(R.string.msg_reject)
     val REMOVE_CONNECTION: String get() = context.getString(R.string.msg_remove_connection)

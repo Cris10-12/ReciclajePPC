@@ -19,14 +19,22 @@ import com.udistrital.reciclajeppc.core.constants.AppTexts
 import com.udistrital.reciclajeppc.domain.model.Coordinates
 import kotlinx.coroutines.*
 import kotlin.coroutines.resume
+import androidx.compose.material3.MaterialTheme
+import com.udistrital.reciclajeppc.core.util.PlaceInfo
+import com.udistrital.reciclajeppc.core.util.reverseGeocode
 
 @Composable
-fun LocationButton(onLocated: (Coordinates) -> Unit) {
+fun LocationButton(
+    onResolved: ((Coordinates, PlaceInfo?) -> Unit)? = null,
+    onLocated: (Coordinates) -> Unit = {}
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val latestCallback by rememberUpdatedState(onLocated)
+    val latestResolved by rememberUpdatedState(onResolved)
     var busy by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf("") }
+    var place by remember { mutableStateOf<PlaceInfo?>(null) }
     fun locate() {
         if (busy) return
         busy = true
@@ -34,7 +42,18 @@ fun LocationButton(onLocated: (Coordinates) -> Unit) {
         scope.launch {
             try {
                 val position = withTimeoutOrNull(20_000) { currentCoordinates(context) }
-                if (position == null) hint = AppTexts.GPS_FAILED else latestCallback(position)
+                if (position == null) {
+                    hint = AppTexts.GPS_FAILED
+                } else {
+                    val resolved = latestResolved
+                    if (resolved != null) {
+                        val info = withTimeoutOrNull(8_000) { reverseGeocode(context, position) }
+                        place = info
+                        resolved(position, info)
+                    } else {
+                        latestCallback(position)
+                    }
+                }
             } finally { busy = false }
         }
     }
@@ -46,6 +65,12 @@ fun LocationButton(onLocated: (Coordinates) -> Unit) {
             context.checkSelfPermission(ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) locate()
         else permissions.launch(arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION))
     }) { Text(if (busy) AppTexts.LOCATING else AppTexts.USE_GPS) }
+    place?.let {
+        Text(
+            text = listOf(it.neighborhood, it.address).filter { s -> s.isNotBlank() }.joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
     if (hint.isNotEmpty()) Text(hint)
 }
 

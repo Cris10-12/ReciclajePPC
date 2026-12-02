@@ -21,6 +21,7 @@
     <string name="msg_chat_hint">Write a message</string>
     <string name="msg_chat_send">Send</string>
     <string name="msg_chat_empty">No messages yet</string>
+    <string name="msg_connect_sent_button">Request sent</string>
     <string name="msg_chat_empty_hint">Send the first message to start the conversation.</string>
     <string name="msg_chat_view_request">View request</string>
     <string name="msg_chat_read_only">This request was cancelled. The conversation is read-only.</string>

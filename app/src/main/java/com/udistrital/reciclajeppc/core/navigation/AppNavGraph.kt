@@ -117,7 +117,7 @@ fun AppNavGraph(container: AppContainer) {
         it.status == ConnectionStatus.PENDING && it.receiverId == user?.id
     }
 
-    // Abre el perfil de una persona; si es el propio usuario, abre la pestaña Perfil limpia.
+
     val openUser: (String) -> Unit = { id ->
         if (id == user?.id) {
             navController.openOwnProfile(Routes.homeFor(role))
@@ -166,7 +166,7 @@ fun AppNavGraph(container: AppContainer) {
             startDestination = startRoute,
             modifier = Modifier.padding(padding)
         ) {
-            // ---------- Acceso ----------
+
             composable(Routes.LOGIN) {
                 var feedback by remember { mutableStateOf("") }
                 var busy by remember { mutableStateOf(false) }
@@ -254,7 +254,7 @@ fun AppNavGraph(container: AppContainer) {
                 )
             }
 
-            //Generador
+
             composable(Routes.GENERATOR_HOME) {
                 val viewModel: GeneratorHomeViewModel =
                     viewModel(factory = GeneratorHomeViewModel.factory(container))
@@ -532,6 +532,9 @@ fun AppNavGraph(container: AppContainer) {
                     factory = PublicProfileViewModel.factory(container, id)
                 )
                 val state by viewModel.uiState.collectAsState()
+                androidx.compose.runtime.LaunchedEffect(viewModel) {
+                    viewModel.events.collect { snackbar.showSnackbar(it) }
+                }
                 val inTrail =
                     navController.previousBackStackEntry?.destination?.route in profileTrailRoutes
 

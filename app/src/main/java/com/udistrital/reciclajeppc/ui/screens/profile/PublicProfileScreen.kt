@@ -152,7 +152,7 @@ fun PublicProfileScreen(
                     color = MaterialTheme.colorScheme.primary
                 )
 
-                // ---- Estado de la conexión ----
+
                 when (state.relation) {
                     ConnectionRelation.NONE -> PrimaryButton(
                         text = AppTexts.CONNECT,
@@ -164,6 +164,25 @@ fun PublicProfileScreen(
                             text = AppTexts.CONNECT_SENT_INFO,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary,
+                            textAlign = TextAlign.Center
+                        )
+                        SecondaryButton(
+                            text = AppTexts.CANCEL_CONNECT_REQUEST,
+                            onClick = onRemoveConnection,
+                            icon = Icons.Filled.Close
+                        )
+                    }
+                    ConnectionRelation.REQUEST_SENT -> {
+                        PrimaryButton(
+                            text = AppTexts.CONNECT_SENT_BUTTON,
+                            onClick = {},
+                            icon = Icons.Filled.Check,
+                            enabled = false
+                        )
+                        Text(
+                            text = AppTexts.CONNECT_SENT_INFO,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                         SecondaryButton(
@@ -224,7 +243,7 @@ fun PublicProfileScreen(
                 }
 
 
-                // ---- Mensaje ----
+
                 if (state.canMessage) {
                     SecondaryButton(
                         text = AppTexts.SEND_MESSAGE,
@@ -249,7 +268,7 @@ fun PublicProfileScreen(
                 }
 
 
-                // ---- Sobre mí ----
+
                 if (user.bio.isNotBlank()) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -275,7 +294,7 @@ fun PublicProfileScreen(
                     }
                 }
 
-                // ---- Contadores ----
+
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceSm)) {
                     StatCard(
                         value = state.connectionCount.toString(),
@@ -292,7 +311,7 @@ fun PublicProfileScreen(
                     )
                 }
 
-                // ---- Fotos ----
+
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
@@ -333,7 +352,7 @@ fun PublicProfileScreen(
                     }
                 }
 
-                // ---- Recomendaciones ----
+
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(Dimens.spaceSm)
@@ -386,6 +405,7 @@ fun PublicProfileScreen(
         )
     }
 }
+
 
 @Composable
 private fun RecommendationCard(

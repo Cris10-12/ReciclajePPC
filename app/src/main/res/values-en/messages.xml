@@ -26,7 +26,7 @@
     <string name="msg_chat_view_request">View request</string>
     <string name="msg_chat_read_only">This request was cancelled. The conversation is read-only.</string>
     <string name="msg_messages_empty">No conversations yet</string>
-    <string name="msg_messages_empty_hint">Conversations about your requests appear here.</string>
+    <string name="msg_messages_empty_hint">Open a connection’s profile and tap “Send message”, or start a chat from an accepted pickup.</string>
     <string name="msg_create_title">Publish request</string>
     <string name="msg_field_material">What materials do you have? Select all that apply.</string>
     <string name="msg_field_weight">Estimated weight (kg)</string>
@@ -202,10 +202,10 @@
     <string name="msg_open_chat">Open chat</string>
     <string name="msg_send_message">Send message</string>
     <string name="msg_chat_hint_wait">Chat opens when a recycler accepts your request.</string>
-    <string name="msg_chat_profile_hint">You can chat with someone once you share an accepted request.</string>
-    <string name="msg_chat_err_not_allowed">Chat is unavailable for this request.</string>
-    <string name="msg_chat_err_not_participant">Only the people involved in this request can chat.</string>
-    <string name="msg_chat_err_not_found">The request or chat could not be found.</string>
+    <string name="msg_chat_profile_hint">You can chat once you are connected or share an accepted pickup.</string>
+    <string name="msg_chat_err_not_allowed">This chat is currently unavailable.</string>
+    <string name="msg_chat_err_not_participant">Only participants can open this chat.</string>
+    <string name="msg_chat_err_not_found">We could not find this conversation.</string>
     <string name="msg_chat_err_generic">Chat could not be opened. Try again.</string>
     <string name="msg_close_trail">Return to start</string>
     <string name="msg_request_changed">The request changed or you do not have permission. Reopen its details.</string>
@@ -309,4 +309,7 @@
     <string name="msg_completed_one">completed</string>
     <string name="msg_completed_many">completed</string>
     <string name="msg_join_and">and</string>
+    <string name="change_language">Change language</string>
+    <string name="direct_chat">Direct chat</string>
+    <string name="direct_chat_read_only">This connection is no longer active. You can still read earlier messages.</string>
 </resources>

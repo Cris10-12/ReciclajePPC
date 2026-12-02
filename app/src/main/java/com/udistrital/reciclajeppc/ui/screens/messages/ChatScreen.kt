@@ -39,6 +39,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.udistrital.reciclajeppc.R
 import com.udistrital.reciclajeppc.core.constants.AppTexts
 import com.udistrital.reciclajeppc.core.constants.Dimens
 import com.udistrital.reciclajeppc.core.util.formatClock
@@ -101,7 +103,7 @@ fun ChatScreen(
             conversation.messages.isEmpty() -> Box(modifier = Modifier.weight(1f)) {
                 EmptyState(
                     message = AppTexts.CHAT_EMPTY,
-                    hint = AppTexts.CHAT_EMPTY_HINT
+                    hint = if (state.canWrite) AppTexts.CHAT_EMPTY_HINT else null
                 )
             }
 
@@ -132,7 +134,8 @@ fun ChatScreen(
             } else {
                 Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 8.dp) {
                     Text(
-                        text = AppTexts.CHAT_READ_ONLY,
+                        text = if (conversation.connectionId != null) stringResource(R.string.direct_chat_read_only)
+                        else AppTexts.CHAT_READ_ONLY,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

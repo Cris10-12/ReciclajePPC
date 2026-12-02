@@ -69,12 +69,25 @@ service cloud.firestore {
 
     match /conversations/{id} {
       function mine(d) { return me() in d.participantIds; }
-      function validStart(d) {
+      function validPickupStart(d) {
         let r = pickup(d.requestId);
         return id == 'c-' + d.requestId && r.status in ['ACCEPTED','ON_THE_WAY','COMPLETED']
-          && d.participantIds == [r.generatorId,r.recyclerId] && mine(d) && d.messages == []
-          && d.lastRead.keys().hasOnly(d.participantIds)
+          && d.participantIds == [r.generatorId,r.recyclerId]
           && d.keys().hasOnly(['requestId','participantIds','messages','lastRead']);
+      }
+      function connected(d) {
+        let link = get(/databases/$(database)/documents/connections/$(d.connectionId)).data;
+        return link.status == 'ACCEPTED' && d.participantIds.size() == 2
+          && d.participantIds.toSet() == [link.requesterId, link.receiverId].toSet();
+      }
+      function validDirectStart(d) {
+        return d.keys().hasOnly(['connectionId','participantIds','messages','lastRead'])
+          && id == 'direct-' + d.connectionId && connected(d);
+      }
+      function validStart(d) {
+        return d.participantIds is list && mine(d) && d.messages == []
+          && d.lastRead.keys().hasOnly(d.participantIds)
+          && ('connectionId' in d ? validDirectStart(d) : validPickupStart(d));
       }
       allow get: if signed() && (resource == null || mine(resource.data));
       allow list: if signed() && mine(resource.data);
@@ -90,7 +103,8 @@ service cloud.firestore {
         }
         allow read: if signed() && me() in header().participantIds;
         allow create: if signed() && me() in header().participantIds
-          && pickup(header().requestId).status in ['ACCEPTED','ON_THE_WAY','COMPLETED']
+          && ('connectionId' in header() ? connected(header())
+              : pickup(header().requestId).status in ['ACCEPTED','ON_THE_WAY','COMPLETED'])
           && request.resource.data.keys().hasOnly(['senderId','text','sentAt','createdAt'])
           && request.resource.data.senderId == me() && nonblank(request.resource.data.text, 2000)
           && request.resource.data.sentAt is int && request.resource.data.createdAt == request.time;

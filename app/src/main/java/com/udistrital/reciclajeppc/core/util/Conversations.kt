@@ -12,6 +12,7 @@ fun List<Conversation>.forRole(
     userId: String,
     role: UserRole
 ): List<Conversation> = filter { conversation ->
+    if (conversation.connectionId != null) return@filter conversation.involves(userId)
     val request = requests.firstOrNull { it.id == conversation.requestId }
     request != null && roleIn(request, userId) == role
 }

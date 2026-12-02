@@ -4,6 +4,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestore
+import com.udistrital.reciclajeppc.domain.model.ConnectionStatus
 import com.udistrital.reciclajeppc.domain.model.Conversation
 import com.udistrital.reciclajeppc.domain.model.RequestStatus
 import com.udistrital.reciclajeppc.domain.repository.MessageError
@@ -76,6 +77,27 @@ class FirebaseMessageRepository(
             }.await()
         }
     }
+
+    override suspend fun getOrCreateConnectionChat(connectionId: String, userId: String): Result<String> =
+        firestoreCall {
+            val linkRef = db.collection(Col.CONNECTIONS).document(connectionId)
+            val chatRef = col.document("direct-$connectionId")
+            db.runTransaction { tx ->
+                val link = tx.get(linkRef).toConnection() ?: throw MessageError.NotAllowed
+                if (!link.involves(userId)) throw MessageError.NotParticipant
+                if (link.status != ConnectionStatus.ACCEPTED) throw MessageError.NotAllowed
+                if (!tx.get(chatRef).exists()) {
+                    val ids = listOf(link.requesterId, link.receiverId)
+                    tx.set(chatRef, mapOf(
+                        "connectionId" to connectionId,
+                        "participantIds" to ids,
+                        "lastRead" to ids.associateWith { 0L },
+                        "messages" to emptyList<Map<String, Any>>()
+                    ))
+                }
+                chatRef.id
+            }.await()
+        }
 
     override suspend fun sendMessage(
         conversationId: String,

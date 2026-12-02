@@ -151,10 +151,10 @@ class PublicProfileViewModel(
             else -> ConnectionRelation.NONE // rechazada: se puede volver a enviar
         }
 
-        //Chat: una conversación existente con esta persona o una solicitud compartida
+        // El perfil abre el chat directo de una conexión o el chat de una recolección compartida.
         val existingConversationId = if (myId == null) null else {
             chat.conversations
-                .filter { it.otherUserId(myId) == userId }
+                .filter { it.requestId != null && it.otherUserId(myId) == userId }
                 .maxByOrNull { it.lastMessage?.sentAt ?: 0L }
                 ?.id
         }
@@ -190,7 +190,7 @@ class PublicProfileViewModel(
             connectionId = link?.id,
             isFavorite = mine.favorites.any { it.favoriteUserId == userId },
             hasRecommendedByMe = data.recommendations.any { it.authorId == myId },
-            canMessage = existingConversationId != null || chatRequestId != null,
+            canMessage = relation == ConnectionRelation.CONNECTED || existingConversationId != null || chatRequestId != null,
             existingConversationId = existingConversationId,
             chatRequestId = chatRequestId,
             chatError = chatErr
@@ -230,9 +230,6 @@ class PublicProfileViewModel(
         viewModelScope.launch { socialRepository.removeConnection(id) }
     }
 
-    /**
-     *Abre el chat con esta persona: usa la conversación existente y, si no hay crea la de la solicitud compartida y avisa con el id de la conversacion
-     */
     fun openChat(onOpen: (String) -> Unit) {
         val me = sessionManager.currentUser.value ?: return
         if (openingChat) return
@@ -240,17 +237,22 @@ class PublicProfileViewModel(
 
         val state = uiState.value
         val existing = state.existingConversationId
-        if (existing != null) {
+        val connectionId = state.connectionId.takeIf { state.relation == ConnectionRelation.CONNECTED }
+        if (connectionId == null && existing != null) {
             onOpen(existing)
             return
         }
-        val requestId = state.chatRequestId ?: return
+        val requestId = state.chatRequestId
 
         openingChat = true
         viewModelScope.launch {
             try {
-                messageRepository.getOrCreateConversation(requestId, me.id)
-                    .onSuccess { onOpen(it) }
+                val result = when {
+                    connectionId != null -> messageRepository.getOrCreateConnectionChat(connectionId, me.id)
+                    requestId != null -> messageRepository.getOrCreateConversation(requestId, me.id)
+                    else -> return@launch
+                }
+                result.onSuccess { onOpen(it) }
                     .onFailure { chatError.value = it.chatErrorText() }
             } finally {
                 openingChat = false

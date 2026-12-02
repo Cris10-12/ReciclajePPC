@@ -9,6 +9,8 @@ interface MessageRepository {
 
     suspend fun getOrCreateConversation(requestId: String, userId: String): Result<String>
 
+    suspend fun getOrCreateConnectionChat(connectionId: String, userId: String): Result<String>
+
     suspend fun sendMessage(conversationId: String, senderId: String, text: String): Result<Unit>
 
     suspend fun markAsRead(conversationId: String, userId: String)

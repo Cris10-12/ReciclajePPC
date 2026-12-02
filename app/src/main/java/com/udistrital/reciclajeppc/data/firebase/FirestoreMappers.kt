@@ -96,7 +96,8 @@ fun DocumentSnapshot.toConversation(): Conversation? {
     }.sortedBy { it.sentAt }
     return Conversation(
         id = id,
-        requestId = getString("requestId") ?: "",
+        requestId = getString("requestId"),
+        connectionId = getString("connectionId"),
         participants = ids.map { Participant(it, (lastRead[it] as? Number)?.toLong() ?: 0L) },
         messages = messages
     )

@@ -26,7 +26,7 @@
     <string name="msg_chat_view_request">Ver solicitud</string>
     <string name="msg_chat_read_only">Esta solicitud fue cancelada. Puedes leer la conversación, pero ya no escribir.</string>
     <string name="msg_messages_empty">Aún no tienes conversaciones</string>
-    <string name="msg_messages_empty_hint">Cuando alguien te escriba por una solicitud, aparecerá aquí</string>
+    <string name="msg_messages_empty_hint">Abre el perfil de una conexión y toca «Enviar mensaje», o inicia un chat desde una recolección aceptada.</string>
     <string name="msg_create_title">Publicar solicitud</string>
     <string name="msg_field_material">¿Qué materiales tienes? (puedes elegir varios)</string>
     <string name="msg_field_weight">Peso estimado (kg)</string>
@@ -202,10 +202,10 @@
     <string name="msg_open_chat">Abrir chat</string>
     <string name="msg_send_message">Enviar mensaje</string>
     <string name="msg_chat_hint_wait">El chat se habilita cuando un reciclador acepte tu solicitud.</string>
-    <string name="msg_chat_profile_hint">Para chatear con esta persona deben compartir una solicitud aceptada.</string>
-    <string name="msg_chat_err_not_allowed">Todavía no se puede abrir el chat de esta solicitud.</string>
-    <string name="msg_chat_err_not_participant">Solo quienes participan en la solicitud pueden chatear.</string>
-    <string name="msg_chat_err_not_found">No encontramos la solicitud o el chat.</string>
+    <string name="msg_chat_profile_hint">Para chatear, acepta una conexión con esta persona o comparte una solicitud de material aceptada.</string>
+    <string name="msg_chat_err_not_allowed">El chat no está disponible en este momento.</string>
+    <string name="msg_chat_err_not_participant">Solo los participantes pueden abrir este chat.</string>
+    <string name="msg_chat_err_not_found">No encontramos esta conversación.</string>
     <string name="msg_chat_err_generic">No pudimos abrir el chat. Intenta de nuevo.</string>
     <string name="msg_close_trail">Volver al punto de partida</string>
     <string name="msg_request_changed">La solicitud cambió o no tienes permiso para esta acción. Actualiza el detalle.</string>
@@ -309,4 +309,7 @@
     <string name="msg_completed_one">completada</string>
     <string name="msg_completed_many">completadas</string>
     <string name="msg_join_and">y</string>
+    <string name="change_language">Cambiar idioma</string>
+    <string name="direct_chat">Chat de conexión</string>
+    <string name="direct_chat_read_only">La conexión ya no está activa. Puedes consultar los mensajes anteriores.</string>
 </resources>

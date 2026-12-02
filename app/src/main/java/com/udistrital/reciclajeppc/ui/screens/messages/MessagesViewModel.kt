@@ -29,6 +29,7 @@ data class ConversationItem(
     val request: RecycleRequest?,
     val lastMessage: String,
     val lastMessageAt: Long?,
+    val isDirect: Boolean,
     val unread: Int
 )
 
@@ -72,6 +73,7 @@ class MessagesViewModel(
                         request = requests.firstOrNull { it.id == conversation.requestId },
                         lastMessage = last?.text.orEmpty(),
                         lastMessageAt = last?.sentAt,
+                        isDirect = conversation.connectionId != null,
                         unread = conversation.unreadFor(myId)
                     )
                 }

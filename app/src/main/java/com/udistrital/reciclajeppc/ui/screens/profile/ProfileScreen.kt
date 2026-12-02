@@ -46,6 +46,7 @@ import com.udistrital.reciclajeppc.core.util.pluralize
 import com.udistrital.reciclajeppc.core.util.screenPadding
 import com.udistrital.reciclajeppc.ui.components.AppTopBar
 import com.udistrital.reciclajeppc.ui.components.InfoRow
+import com.udistrital.reciclajeppc.ui.components.LanguagePicker
 import com.udistrital.reciclajeppc.ui.components.MessagesAction
 import com.udistrital.reciclajeppc.ui.components.PrimaryButton
 import com.udistrital.reciclajeppc.ui.components.SecondaryButton
@@ -240,6 +241,7 @@ fun ProfileScreen(
                 onClick = onChangeRole,
                 icon = Icons.Filled.SwapHoriz
             )
+            LanguagePicker(inProfile = true)
             SecondaryButton(
                 text = AppTexts.LOGOUT,
                 onClick = { showLogoutDialog = true },

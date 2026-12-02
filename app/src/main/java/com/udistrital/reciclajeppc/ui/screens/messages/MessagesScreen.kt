@@ -25,6 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.udistrital.reciclajeppc.R
 import com.udistrital.reciclajeppc.core.constants.AppTexts
 import com.udistrital.reciclajeppc.core.constants.Dimens
 import com.udistrital.reciclajeppc.core.util.formatRelativeTime
@@ -86,9 +88,10 @@ private fun ConversationRow(item: ConversationItem, onClick: () -> Unit) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            item.request?.let { request ->
+            val contextLabel = if (item.isDirect) stringResource(R.string.direct_chat) else item.request?.materials?.labels()
+            contextLabel?.let { label ->
                 Text(
-                    text = request.materials.labels(),
+                    text = label,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,

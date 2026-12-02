@@ -2,12 +2,14 @@ package com.udistrital.reciclajeppc.data.fake
 
 import com.udistrital.reciclajeppc.core.util.newId
 import com.udistrital.reciclajeppc.domain.model.ChatMessage
+import com.udistrital.reciclajeppc.domain.model.ConnectionStatus
 import com.udistrital.reciclajeppc.domain.model.Conversation
 import com.udistrital.reciclajeppc.domain.model.Participant
 import com.udistrital.reciclajeppc.domain.model.RequestStatus
 import com.udistrital.reciclajeppc.domain.repository.MessageError
 import com.udistrital.reciclajeppc.domain.repository.MessageRepository
 import com.udistrital.reciclajeppc.domain.repository.RequestRepository
+import com.udistrital.reciclajeppc.domain.repository.SocialRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -15,7 +17,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 class FakeMessageRepository(
-    private val requestRepository: RequestRepository
+    private val requestRepository: RequestRepository,
+    private val socialRepository: SocialRepository = FakeSocialRepository()
 ) : MessageRepository {
 
     private val conversations = MutableStateFlow(FakeData.conversations)
@@ -61,6 +64,20 @@ class FakeMessageRepository(
         return Result.success(conversations.value.first { it.requestId == requestId }.id)
     }
 
+    private suspend fun acceptedConnection(id: String, userId: String) =
+        socialRepository.observeConnections(userId).first().firstOrNull {
+            it.id == id && it.status == ConnectionStatus.ACCEPTED
+        }
+
+    override suspend fun getOrCreateConnectionChat(connectionId: String, userId: String): Result<String> {
+        val link = acceptedConnection(connectionId, userId) ?: return Result.failure(MessageError.NotAllowed)
+        val id = "direct-$connectionId"
+        val chat = Conversation(id, null, listOf(Participant(link.requesterId, 0L),
+            Participant(link.receiverId, 0L)), emptyList(), connectionId)
+        conversations.update { list -> if (list.any { it.id == id }) list else list + chat }
+        return Result.success(id)
+    }
+
     override suspend fun sendMessage(
         conversationId: String,
         senderId: String,
@@ -70,8 +87,13 @@ class FakeMessageRepository(
             ?: return Result.failure(MessageError.NotFound)
         if (!conversation.involves(senderId)) return Result.failure(MessageError.NotParticipant)
 
-        val request = requestRepository.observeRequest(conversation.requestId).first()
-        if (request == null || request.status == RequestStatus.CANCELLED) {
+        val canWrite = when {
+            conversation.connectionId != null -> acceptedConnection(conversation.connectionId, senderId) != null
+            conversation.requestId != null -> requestRepository.observeRequest(conversation.requestId).first()
+                ?.let { it.status != RequestStatus.CANCELLED } == true
+            else -> false
+        }
+        if (!canWrite) {
             return Result.failure(MessageError.NotAllowed)
         }
 

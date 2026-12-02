@@ -14,9 +14,10 @@ data class Participant(
 
 data class Conversation(
     val id: String,
-    val requestId: String,
+    val requestId: String?,
     val participants: List<Participant>,
-    val messages: List<ChatMessage>
+    val messages: List<ChatMessage>,
+    val connectionId: String? = null
 ) {
     val lastMessage: ChatMessage? get() = messages.lastOrNull()
 

@@ -89,3 +89,33 @@ test('signup, exclusive claim, conversation, completion and cancellation', async
   const history = await read(owner,cancelled)
   assert.equal((await history.json()).fields.cancellationReason.stringValue,'Lluvia')
 })
+
+test('direct messages require an accepted connection and stay readable after removal', async () => {
+  const [alice, bob, outsider] = await Promise.all([account(), account(), account()])
+  const ids = [alice.localId, bob.localId]
+  const connectionId = [...ids].sort().join('_')
+  const link = 'connections/' + connectionId
+  const chat = 'conversations/direct-' + connectionId
+  const header = {connectionId, participantIds: ids, messages: [], lastRead: {}}
+  const messagePath = chat + '/messages/first'
+  const send = (who, path) => {
+    const entry = write(path, {senderId: who.localId, text: 'Hola', sentAt: Date.now()})
+    entry.updateTransforms = [{fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME'}]
+    return commit(who, entry)
+  }
+  await expectStatus(commit(alice, write(link, {
+    requesterId: alice.localId, receiverId: bob.localId, userIds: ids, status: 'PENDING'
+  })), 200)
+  await expectStatus(commit(alice, write(chat, header)), 403)
+  await expectStatus(commit(bob, write(link, {status: 'ACCEPTED'}, true)), 200)
+  await expectStatus(commit(outsider, write(chat, header)), 403)
+  await expectStatus(commit(alice, write(chat, {...header, participantIds: [alice.localId, outsider.localId]})), 403)
+  await expectStatus(commit(bob, write(chat, header)), 200)
+  await expectStatus(send(alice, messagePath), 200)
+  await expectStatus(send(bob, chat + '/messages/reply'), 200)
+  await expectStatus(read(outsider, messagePath), 403)
+  await expectStatus(send(outsider, chat + '/messages/outsider'), 403)
+  await expectStatus(commit(alice, {delete: documentName(link)}), 200)
+  await expectStatus(read(bob, messagePath), 200)
+  await expectStatus(send(alice, chat + '/messages/after-removal'), 403)
+})

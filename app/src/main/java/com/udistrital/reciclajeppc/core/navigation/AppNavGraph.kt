@@ -88,7 +88,9 @@ fun AppNavGraph(container: AppContainer) {
         androidx.compose.material3.CircularProgressIndicator()
         return
     }
-    val startRoute = remember { if (sessionManager.currentUser.value == null) Routes.LOGIN else Routes.MAIN_MENU }
+    val startRoute = androidx.compose.runtime.saveable.rememberSaveable {
+        if (sessionManager.currentUser.value == null) Routes.LOGIN else Routes.MAIN_MENU
+    }
     val role by sessionManager.activeRole.collectAsState()
     val user by sessionManager.currentUser.collectAsState()
     androidx.compose.runtime.LaunchedEffect(user?.id, currentRoute) {
